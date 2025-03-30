@@ -331,7 +331,7 @@ MAP_INFO = {
     "LevelSix": {
         "label": UI_TEXT_LEVEL_PREFIX + "6",
         "name": "Celestite Facility",
-        "frame": MAP_TITLE_BLUE_PATH,
+        "frame": MAP_TITLE_BROWN_PATH,
         "dialogue": TUTORIAL_DIALOGUE_LV6,
         "bgm": LV5_BGM,
         "bgm_volume": MUSIC_VOLUME,

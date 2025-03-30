@@ -803,7 +803,7 @@ class LevelSix(Level):
 
         # Set level-specific shader effects
         self.shader_manager.activate_effect("vignette")
-        self.shader_manager.activate_effect("noise")  # Additional effect
+        self.shader_manager.activate_effect("noise")
         
         # Use map info from constants
         if game:
