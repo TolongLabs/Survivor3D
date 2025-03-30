@@ -6,7 +6,7 @@ import pygame
 import constant
 import config
 from camera import Camera
-from level import LevelOne, LevelTwo, LevelThree, LevelFour, LevelFive
+from level import LevelOne, LevelTwo, LevelThree, LevelFour, LevelFive, LevelSix
 from ui import (
     Health,
     Score,
@@ -79,7 +79,7 @@ class Game:
 
         # Game level
         self.level = None
-        self.level_sequence = [LevelOne, LevelTwo, LevelThree, LevelFour, LevelFive]
+        self.level_sequence = [LevelOne, LevelTwo, LevelThree, LevelFour, LevelFive, LevelSix]
         self.starting_level_index = 0
         self.current_level_index = 0
         self.current_level_number = 1
@@ -146,6 +146,7 @@ class Game:
             3: LevelThree,
             4: LevelFour,
             5: LevelFive,
+            6: LevelSix,
         }
         return level_classes.get(level_number, LevelOne)
 

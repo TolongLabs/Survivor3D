@@ -581,9 +581,9 @@ class LevelTwo(Level):
         """
         Set enemy limits for Level Two.
         """
-        self.enemy_limits[constant.ENEMY_BLUE_ORC] = 10
+        self.enemy_limits[constant.ENEMY_BLUE_ORC] = 15
         self.enemy_limits[constant.ENEMY_BLUE_PLANT] = 0
-        self.enemy_limits[constant.ENEMY_GREEN_ORC] = 10
+        self.enemy_limits[constant.ENEMY_GREEN_ORC] = 15
         self.enemy_limits[constant.ENEMY_MAGMA_SLIME] = 0
         self.enemy_limits[constant.ENEMY_PURPLE_PLANT] = 0
         self.enemy_limits[constant.ENEMY_RED_PLANT] = 0
@@ -647,9 +647,9 @@ class LevelThree(Level):
         self.enemy_limits[constant.ENEMY_BLUE_PLANT] = 0
         self.enemy_limits[constant.ENEMY_GREEN_ORC] = 0
         self.enemy_limits[constant.ENEMY_MAGMA_SLIME] = 10
-        self.enemy_limits[constant.ENEMY_PURPLE_PLANT] = 0
+        self.enemy_limits[constant.ENEMY_PURPLE_PLANT] = 10
         self.enemy_limits[constant.ENEMY_RED_PLANT] = 10
-        self.enemy_limits[constant.ENEMY_TOXIC_SLIME] = 0
+        self.enemy_limits[constant.ENEMY_TOXIC_SLIME] = 10
 
 
 class LevelFour(Level):
@@ -705,18 +705,18 @@ class LevelFour(Level):
         """
         Set enemy limits for Level Four.
         """
-        self.enemy_limits[constant.ENEMY_BLUE_ORC] = 0
+        self.enemy_limits[constant.ENEMY_BLUE_ORC] = 15
         self.enemy_limits[constant.ENEMY_BLUE_PLANT] = 0
-        self.enemy_limits[constant.ENEMY_GREEN_ORC] = 0
+        self.enemy_limits[constant.ENEMY_GREEN_ORC] = 10
         self.enemy_limits[constant.ENEMY_MAGMA_SLIME] = 10
         self.enemy_limits[constant.ENEMY_PURPLE_PLANT] = 0
         self.enemy_limits[constant.ENEMY_RED_PLANT] = 0
-        self.enemy_limits[constant.ENEMY_TOXIC_SLIME] = 10
+        self.enemy_limits[constant.ENEMY_TOXIC_SLIME] = 15
 
 
 class LevelFive(Level):
     """
-    Fifth level implementation (final level).
+    Fifth level implementation.
     """
 
     def __init__(
@@ -770,8 +770,74 @@ class LevelFive(Level):
         """
         self.enemy_limits[constant.ENEMY_BLUE_ORC] = 10
         self.enemy_limits[constant.ENEMY_BLUE_PLANT] = 10
-        self.enemy_limits[constant.ENEMY_GREEN_ORC] = 0
-        self.enemy_limits[constant.ENEMY_MAGMA_SLIME] = 0
-        self.enemy_limits[constant.ENEMY_PURPLE_PLANT] = 0
-        self.enemy_limits[constant.ENEMY_RED_PLANT] = 0
+        self.enemy_limits[constant.ENEMY_GREEN_ORC] = 10
+        self.enemy_limits[constant.ENEMY_MAGMA_SLIME] = 5
+        self.enemy_limits[constant.ENEMY_PURPLE_PLANT] = 10
+        self.enemy_limits[constant.ENEMY_RED_PLANT] = 5
         self.enemy_limits[constant.ENEMY_TOXIC_SLIME] = 10
+
+
+class LevelSix(Level):
+    '''
+    Sixth level implementation.
+    '''
+
+    def __init__(
+        self, all_sprites, collision_sprites, bullet_sprites, enemy_sprites, game=None
+    ):
+        '''
+        Initialize the sixth level.
+
+        @param all_sprites: Group for all visible sprites
+        @param collision_sprites: Group for collision sprites
+        @param bullet_sprites: Group for bullet sprites
+        @param enemy_sprites: Group for enemy sprites
+        @param game: Game reference for UI and progression
+        '''
+        super().__init__(
+            all_sprites, collision_sprites, bullet_sprites, enemy_sprites, game
+        )
+
+        # Set map path
+        self.map_path = constant.L6_MAP
+
+        # Set level-specific shader effects
+        self.shader_manager.activate_effect("vignette")
+        self.shader_manager.activate_effect("noise")  # Additional effect
+        
+        # Use map info from constants
+        if game:
+            map_info = constant.MAP_INFO["LevelSix"]
+            self.map_label = map_info["label"]
+            self.map_name = map_info["name"]
+            self.map_frame_path = map_info["frame"]
+            self.level_bgm = map_info["bgm"]
+            self.level_bgm_volume = map_info["bgm_volume"]
+
+            # Set dialogue mode
+            self.dialogue_mode = True
+            self.frame_path = constant.VEYRA_DIALOGUE
+            self.dialogue_manager = DialogueManager(
+                map_info["dialogue"],
+                self.frame_path,
+                name="Veyra",
+                name_color=constant.COLOR_PURPLE,
+            )
+            
+        # Setup the level
+        self.setup()
+        
+    def set_enemy_limits(self):
+        """
+        Set enemy limits for Level Six.
+        """
+        self.enemy_limits[constant.ENEMY_BLUE_ORC] = 25
+        self.enemy_limits[constant.ENEMY_BLUE_PLANT] = 5
+        self.enemy_limits[constant.ENEMY_GREEN_ORC] = 25
+        self.enemy_limits[constant.ENEMY_MAGMA_SLIME] = 5
+        self.enemy_limits[constant.ENEMY_PURPLE_PLANT] = 5
+        self.enemy_limits[constant.ENEMY_RED_PLANT] = 5
+        self.enemy_limits[constant.ENEMY_TOXIC_SLIME] = 15
+
+class LevelSeven(Level):
+    pass

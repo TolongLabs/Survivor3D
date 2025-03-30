@@ -71,6 +71,7 @@ L2_MAP = f"{MAP_PATH}/overgrown_hamlet.tmx"
 L3_MAP = f"{MAP_PATH}/cursed_wasteland.tmx"
 L4_MAP = f"{MAP_PATH}/sunken_canals.tmx"
 L5_MAP = f"{MAP_PATH}/icy_vaults.tmx"
+L6_MAP = f"{MAP_PATH}/celestite_facility.tmx"
 
 # Map titles and frames
 MAP_TITLE_ORANGE_PATH = f"{MAP_TITLES_PATH}/map_title_frame1.png"
@@ -105,6 +106,7 @@ LV2_BGM = f"{AUDIO_FOLDER}/lv2_bgm.mp3"
 LV3_BGM = f"{AUDIO_FOLDER}/lv3_bgm.mp3"
 LV4_BGM = f"{AUDIO_FOLDER}/lv4_bgm.mp3"
 LV5_BGM = f"{AUDIO_FOLDER}/lv5_bgm.mp3"
+LV6_BGM = f"{AUDIO_FOLDER}/lv6_bgm.mp3"
 
 # Entity names
 # Player
@@ -188,7 +190,6 @@ TIPS = [
     "Tip: Use cover to shield yourself.",
     "Tip: Watch your shield levels!",
     "Tip: Plan your movements carefully!",
-    "Tip: Kys noob ts pmo sm icl.",
 ]
 
 # Hints
@@ -249,13 +250,24 @@ TUTORIAL_DIALOGUE_LV4 = [
 ]
 
 TUTORIAL_DIALOGUE_LV5 = [
-    "The final level...",
+    "The fifth level...",
     "This icy fortress used to be \nthe seat of power for NexPrime.",
     "This is where the strongest \nenemies reside.",
     "...",
     "Everything you've learned \nwill be put to the test.",
-    "This is our last stand, \nthe final battle.",
-    "Press SPACE to face the \nultimate challenge...",
+    "Beware of the tricky \npaths and hidden dangers.",
+    "Press SPACE to face the \nchallenge...",
+]
+
+TUTORIAL_DIALOGUE_LV6 = [
+    "Congrats, survivor...",
+    "You've made it into the \nCelestite Facility.",
+    "This is where the true \nnightmare began.",
+    "This facility was once \nused by NexPrime to bioengineer \nthe human race.",
+    "Do you remember the \nCelestite incident?",
+    "...",
+    "You shall find out soon enough.",
+    "PRess SPACE to continue...",
 ]
 
 ENDING_DIALOGUE = [
@@ -313,6 +325,14 @@ MAP_INFO = {
         "name": "Icy Vaults",
         "frame": MAP_TITLE_BLUE_PATH,
         "dialogue": TUTORIAL_DIALOGUE_LV5,
+        "bgm": LV5_BGM,
+        "bgm_volume": MUSIC_VOLUME,
+    },
+    "LevelSix": {
+        "label": UI_TEXT_LEVEL_PREFIX + "6",
+        "name": "Celestite Facility",
+        "frame": MAP_TITLE_BLUE_PATH,
+        "dialogue": TUTORIAL_DIALOGUE_LV6,
         "bgm": LV5_BGM,
         "bgm_volume": MUSIC_VOLUME,
     },

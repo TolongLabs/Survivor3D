@@ -8,7 +8,7 @@ WINDOW_WIDTH = 1280
 WINDOW_HEIGHT = 720
 
 # Level settings
-MAX_LEVELS = 5
+MAX_LEVELS = 6
 
 # Tile settings
 TILE_SIZE = 64
