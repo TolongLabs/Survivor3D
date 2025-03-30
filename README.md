@@ -2,7 +2,7 @@
 
 ## Overview
 
-"Survivor" is a top-down shooter game built using Python and Pygame CE, originally developed as a group project for a programming assignment. In this game, players navigate through five distinct levels, battling waves of enemies using a variety of weapons, from pistols to rocket launchers. The game features a compelling narrative about surviving in a post-apocalyptic world ravaged by NexPrime, delivered through dialogue with a companion character, Veyra. This repository is my personal fork of the original project, where I plan to experiment with new features, enhancements, and updates independently.
+"Survivor" is a top-down shooter game built using Python and Pygame CE, originally developed as a group project for a programming assignment. In this game, players navigate through five distinct levels, battling waves of enemies using a variety of weapons, from pistols to rocket launchers. The game features a compelling narrative about surviving in a post-apocalyptic world ravaged by NexPrime, delivered through dialogue with a companion character, Veyra.
 
 ## Features
 
@@ -42,13 +42,13 @@
 ## Gameplay
 
 - **Controls:**
-
   - Move: WASD keys
   - Aim: Mouse cursor
   - Shoot: Left mouse button
   - Switch Weapons: Number keys 1-7
   - Pause: Click the pause button (top-right corner)
   - Dialogue: Press SPACE to advance
+
 - **Objective:**
   Survive enemy hordes across five levels, defeating all enemies to progress. Manage health and shield, and adapt to increasing difficulty.
 
@@ -66,7 +66,7 @@ This fork reflects the completed group project as submitted, featuring fully fun
 
 ## Contributors
 
-The core development of "Survivor" up to this point was a collaborative effort. I’d like to acknowledge my group members for their contributions:
+The core development of "Survivor" up to this point was a collaborative effort. The following contributors are as acknowledged:
 
 - **[limyk-0409](https://github.com/limyk-0409):** Instrumental in designing the level structure and enemy AI behaviors, laying the groundwork for engaging gameplay.
 - **[c3638](https://github.com/c3638):** Key contributor to the special effects and audio integration, enhancing the game’s immersion.
