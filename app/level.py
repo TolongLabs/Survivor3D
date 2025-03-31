@@ -801,10 +801,6 @@ class LevelSix(Level):
         # Set map path
         self.map_path = constant.L6_MAP
 
-        # Set level-specific shader effects
-        self.shader_manager.activate_effect("vignette")
-        self.shader_manager.activate_effect("noise")
-        
         # Use map info from constants
         if game:
             map_info = constant.MAP_INFO["LevelSix"]

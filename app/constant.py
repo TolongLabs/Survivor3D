@@ -263,7 +263,7 @@ TUTORIAL_DIALOGUE_LV6 = [
     "Congrats, survivor...",
     "You've made it into the \nCelestite Facility.",
     "This is where the true \nnightmare began.",
-    "This facility was once \nused by NexPrime to bioengineer \nthe human race.",
+    "This facility was once used \nby NexPrime to bioengineer \nthe human race.",
     "Do you remember the \nCelestite incident?",
     "...",
     "You shall find out soon enough.",
@@ -333,7 +333,7 @@ MAP_INFO = {
         "name": "Celestite Facility",
         "frame": MAP_TITLE_BROWN_PATH,
         "dialogue": TUTORIAL_DIALOGUE_LV6,
-        "bgm": LV5_BGM,
+        "bgm": LV6_BGM,
         "bgm_volume": MUSIC_VOLUME,
     },
 }
