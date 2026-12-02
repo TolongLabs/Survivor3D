@@ -432,3 +432,37 @@ h2 {
 #scoreLabel::before {
   background-image: url("../../assets/images/ui/HUD/score_icon.png");
 }
+
+#unsupported {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background:
+    linear-gradient(rgb(20 18 32 / 40%), rgb(20 18 32 / 80%)),
+    url("../../assets/images/backgrounds/title_screen/frame_0.png") center/cover;
+}
+#unsupported .box {
+  width: min(100%, 26rem);
+  text-align: left;
+}
+#unsupported h1 {
+  font:
+    2.5rem/1 Thaleah,
+    monospace;
+  margin: 0.75rem 0;
+}
+#unsupported p {
+  line-height: 1.45;
+  margin: 0;
+}
+#unsupported .wordmark {
+  font:
+    1.3rem Thaleah,
+    monospace;
+  color: var(--gold);
+}
+#unsupported .wordmark span {
+  color: var(--violet);
+}

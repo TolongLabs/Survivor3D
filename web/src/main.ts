@@ -1,4 +1,3 @@
-import "./style.css";
 import data from "../generated/campaign.json";
 import tuning from "../generated/tuning.json";
 import type { Campaign } from "./types";

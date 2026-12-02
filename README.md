@@ -18,7 +18,7 @@
     <br />
     <a href="#quick-setup"><strong>Quick Setup &rarr;</strong></a>
     &middot;
-    <a href="#play-the-game">Play The Game</a>
+    <a href="https://survivor3d-three.vercel.app/">Play in your browser</a>
     &middot;
     <a href="#screenshots">Screenshots</a>
     &middot;
@@ -88,7 +88,7 @@
 
 Survivor3D is a third-person fork of Survivor. Follow Veyra through six worlds shaped by NexPrime. Orbit the elevated chase camera to aim across causeways, climb the island terraces and fight your way to the heart of Celestite Facility.
 
-The campaign runs in a desktop browser. All game assets load from the local server.
+Play on a desktop or laptop with a keyboard and mouse. Phones and tablets show a desktop-required screen. The campaign can also run from a local server. [Play Survivor3D](https://survivor3d-three.vercel.app/).
 
 <a id="links"></a>
 

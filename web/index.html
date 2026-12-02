@@ -8,7 +8,20 @@
     <title>Survivor3D</title>
   </head>
   <body>
-    <main id="game" aria-label="Survivor3D">
+    <main id="unsupported" aria-labelledby="unsupported-title" hidden>
+      <section class="box">
+        <p class="wordmark">Survivor<span>3D</span></p>
+        <h1 id="unsupported-title">Desktop required</h1>
+        <p>
+          Open this page on a desktop or laptop with a keyboard and mouse to
+          play.
+        </p>
+      </section>
+    </main>
+    <noscript
+      >Enable JavaScript in a desktop browser to play Survivor3D.</noscript
+    >
+    <main id="game" aria-label="Survivor3D" hidden>
       <canvas
         id="world"
         tabindex="-1"
@@ -103,6 +116,6 @@
       </section>
       <div id="veil" aria-hidden="true"></div>
     </main>
-    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="/src/bootstrap.ts"></script>
   </body>
 </html>

@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { chromium, type Page } from "playwright-core";
+import { chromium, devices, type Page } from "playwright-core";
 import { Navigation, ACTOR_RADIUS } from "../../web/src/navigation";
 import type { Simulation, Input } from "../../web/src/simulation";
 import { pilot } from "../web/pilot";
@@ -535,6 +535,28 @@ page.on("response", (response) => {
     errors.push(`HTTP ${response.status()}: ${response.url()}`);
 });
 try {
+  const mobile = await browser.newContext(devices["Pixel 7"]);
+  try {
+    const phone = await mobile.newPage();
+    const gameRequests: string[] = [];
+    phone.on("request", (request) => {
+      if (
+        /\/(src\/main\.ts|main-[^/]*\.js|world-[^/]*\.js|media\/)/.test(
+          new URL(request.url()).pathname,
+        )
+      )
+        gameRequests.push(request.url());
+    });
+    await phone.goto(url, { waitUntil: "networkidle" });
+    await phone.getByRole("heading", { name: "Desktop required" }).waitFor();
+    assert.equal(
+      await phone.getByRole("button", { name: "Play", exact: true }).count(),
+      0,
+    );
+    assert.deepEqual(gameRequests, []);
+  } finally {
+    await mobile.close();
+  }
   await play(page);
 } catch (error) {
   errors.push(String(error));
