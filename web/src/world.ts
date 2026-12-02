@@ -6,7 +6,8 @@ import {
   surfaceTexture,
   skyDome,
 } from "./landscape";
-import { PartBatches } from "./batches";
+import { footprint } from "./footprint";
+import { PART_LAYER, PartBatches } from "./batches";
 import type { Level, Wall } from "./types";
 import type { Simulation, Effect } from "./simulation";
 import { WEAPONS } from "./simulation";
@@ -45,6 +46,7 @@ export class World {
   private camera = new T.PerspectiveCamera(60, 1, 0.08, 95);
   private raycaster = new T.Raycaster();
   private landscape?: Landscape;
+  readonly solids: Wall[] = [];
   private groundMaterial?: T.MeshStandardMaterial;
   private aimPoint = new T.Vector3();
   private cameraReady = false;
@@ -118,6 +120,7 @@ export class World {
     this.shots.clear();
     this.effects.clear();
     this.occluders = [];
+    this.solids.length = 0;
     this.cameraReady = false;
     this.previousHit = 0;
     this.shake = 0;
@@ -621,6 +624,8 @@ export class World {
       group.position.x,
       group.position.z,
     );
+    const solid = footprint(group);
+    if (solid) this.solids.push(solid);
     this.scene.add(group);
     this.occluders.push({ group, bounds: new T.Box3().setFromObject(group) });
   }
@@ -938,7 +943,32 @@ export class World {
           near = mid;
         else far = mid;
       }
-    const intersection = ray.at(far, this.aimPoint);
+    // Aiming at a raised torso should select that actor before the terrain behind it.
+    this.raycaster.layers.set(PART_LAYER);
+    this.raycaster.far = far;
+    let nearest = far,
+      target: (typeof sim.enemies)[number] | undefined;
+    for (const enemy of sim.enemies) {
+      const rig = this.enemies.get(enemy.id);
+      if (
+        !rig ||
+        ray.distanceSqToPoint(
+          this.aimPoint.set(
+            enemy.x,
+            land.height(enemy.x, enemy.z) + 0.65,
+            enemy.z,
+          ),
+        ) > 2.25
+      )
+        continue;
+      const hits = this.raycaster.intersectObject(rig.body, true);
+      const hit = hits.find((h) => h.object.visible && h.object !== rig.flash);
+      if (hit && hit.distance < nearest) {
+        nearest = hit.distance;
+        target = enemy;
+      }
+    }
+    const intersection = target ?? ray.at(far, this.aimPoint);
     const x = intersection.x - sim.player.x,
       z = intersection.z - sim.player.z,
       length = Math.hypot(x, z);

@@ -32,7 +32,9 @@
         <div class="title-menu">
           <h1>Survivor<span>3D</span></h1>
           <button id="play" class="primary">Play</button
-          ><button data-settings>Settings</button>
+          ><button data-settings>Settings</button
+          ><button data-guide>How to play</button
+          ><button data-controls>Controls</button>
         </div>
       </section>
       <section id="loading" class="screen shade" hidden>
@@ -54,6 +56,9 @@
         </div>
         <div id="weaponLabel"></div>
         <div id="stageIntro"></div>
+        <div id="coach" hidden>
+          <span></span> <button id="skipCoach">Dismiss tip</button>
+        </div>
         <div id="reticle">+</div>
       </div>
       <section id="story" class="screen" hidden>
@@ -65,11 +70,10 @@
       <section id="paused" class="screen shade" hidden>
         <div class="box small">
           <h2>Game paused</h2>
-          <p class="controls">
-            WASD to move · Mouse to aim<br />Left click to fire · 1–7 to
-            switch<br />Right drag or Q / E to orbit
-          </p>
+
           <button id="resume" class="primary">Resume</button
+          ><button data-guide>How to play</button
+          ><button data-controls>Controls</button
           ><button data-settings>Settings</button
           ><button data-title>Return to title</button>
         </div>
@@ -93,6 +97,7 @@
           <label for="effects"
             >Sound effects <output for="effects"></output></label
           ><input id="effects" type="range" min="0" max="100" />
+          <button type="button" id="testSound">Test sound effect</button>
           <div class="motion">
             <label for="motion">Reduced motion</label
             ><select id="motion">
@@ -101,11 +106,38 @@
               <option value="off">Off</option>
             </select>
           </div>
+          <button type="button" data-controls>Customize controls</button>
           <div class="actions">
             <button type="button" id="reset">Restore defaults</button
             ><button type="button" class="primary" id="back">Back</button>
           </div>
         </form>
+      </section>
+      <section id="guide" class="screen shade" hidden>
+        <div class="box">
+          <p id="guideStep" class="eyebrow"></p>
+          <h2 id="guideHeading"></h2>
+          <p id="guideCopy"></p>
+          <div class="actions">
+            <button id="guideBack">Back</button
+            ><button class="primary" id="guideNext">Next</button>
+          </div>
+        </div>
+      </section>
+      <section id="controls" class="screen shade" hidden>
+        <div class="box">
+          <h2>Controls</h2>
+          <p>
+            Move the mouse to aim. Left click fires. Right drag orbits. Select a
+            binding to change its key.
+          </p>
+          <div id="bindings"></div>
+          <p id="bindingStatus" role="status"></p>
+          <div class="actions">
+            <button id="resetBindings">Restore default keys</button
+            ><button id="controlsBack" class="primary">Back</button>
+          </div>
+        </div>
       </section>
       <section id="error" class="screen shade" hidden>
         <div class="box small">

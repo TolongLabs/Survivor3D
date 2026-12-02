@@ -3,6 +3,7 @@ export interface Point {
   z: number;
 }
 export interface Wall extends Point {
+  edges?: { nx: number; nz: number; offset: number }[];
   w: number;
   d: number;
 }

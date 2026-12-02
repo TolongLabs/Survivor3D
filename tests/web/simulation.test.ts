@@ -61,11 +61,11 @@ test("shotgun fires five pellets with original spread", () => {
     5,
   );
 });
-test("normal projectiles pass collision rectangles; explosive ones detonate on them", () => {
+test("solid cover stops ordinary and explosive shots", () => {
   const level = { ...arena, walls: [{ x: 4, z: 8, w: 1, d: 4 }] };
   const regular = new Simulation(level, 0, () => 0);
   tick(regular, 0.2, { ...idle, fire: true });
-  expect(regular.shots.some((s) => s.x > 5)).toBe(true);
+  expect(regular.shots).toHaveLength(0);
   const explosive = new Simulation(level, 0, () => 0);
   tick(explosive, 0.2, { ...idle, fire: true, weapon: 6 });
   expect(explosive.shots).toHaveLength(0);
@@ -142,4 +142,20 @@ test("one normal projectile damages overlapping enemies but stops before the ene
   tick(sim, 0.2);
   expect(sim.enemies.map((e) => e.hp)).toEqual([15, 15, 30]);
   expect(sim.shots).toHaveLength(0);
+});
+
+test("a player walking into a living enemy stops and can retreat", () => {
+  const sim = new Simulation(
+    { ...arena, spawns: [{ x: 4.5, z: 10 }] },
+    0,
+    () => 0,
+  );
+  tick(sim, 1);
+  tick(sim, 0.6, { ...idle, moveX: 1 });
+  expect(sim.enemies.length).toBe(1);
+  const contact = sim.player.x;
+  expect(contact).toBeGreaterThan(3);
+  expect(contact).toBeLessThan(sim.enemies[0].x - 0.5);
+  tick(sim, 0.1, { ...idle, moveX: -1 });
+  expect(sim.player.x).toBeLessThan(contact);
 });

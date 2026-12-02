@@ -1,3 +1,10 @@
+import {
+  actionFor,
+  bindControls,
+  keyName,
+  loadKeys,
+  type Action,
+} from "./controls";
 import data from "../generated/campaign.json";
 import tuning from "../generated/tuning.json";
 import type { Campaign } from "./types";
@@ -13,6 +20,8 @@ type Phase =
   | "dialogue"
   | "playing"
   | "paused"
+  | "guide"
+  | "controls"
   | "settings"
   | "dead"
   | "score"
@@ -69,7 +78,8 @@ let unlock = 0,
   introUntil = 0,
   deadAt = 0,
   previous = 0,
-  artUrl = "",
+  artIndex = -1,
+  nextFrame = 0,
   lastFx = 0,
   lastHit = 0;
 let firing = false,
@@ -78,12 +88,68 @@ let firing = false,
   py = innerHeight / 2,
   sceneDirty = true;
 const held = new Set<string>();
+const keys = loadKeys();
+const bindingUI = bindControls(keys, () => {
+  byId("advance").querySelector("small")!.textContent =
+    keyName(keys.advance) + " ▸";
+  byId("pause").title = "Pause (" + keyName(keys.pause) + ")";
+});
+byId("advance").querySelector("small")!.textContent =
+  keyName(keys.advance) + " ▸";
+byId("pause").title = "Pause (" + keyName(keys.pause) + ")";
+let helpOrigin: "title" | "paused" | "settings" = "title",
+  guideStep = 0,
+  coachStep = 0,
+  coachDone = false;
+try {
+  coachDone = localStorage.getItem("survivor3d.tutorial.completed") === "1";
+} catch {}
+function finishCoach() {
+  coachDone = true;
+  byId("coach").hidden = true;
+  try {
+    localStorage.setItem("survivor3d.tutorial.completed", "1");
+  } catch {}
+}
+byId("skipCoach").onclick = finishCoach;
+function coach(progress?: number) {
+  if (coachDone || stage !== 0) {
+    byId("coach").hidden = true;
+    return;
+  }
+  if (progress !== undefined) {
+    if (progress !== coachStep) return;
+    coachStep++;
+  }
+  if (coachStep >= 3) {
+    finishCoach();
+    return;
+  }
+  byId("coach").hidden = false;
+  byId("coach").querySelector("span")!.textContent = [
+    "Move with " +
+      [keys.forward, keys.left, keys.back, keys.right]
+        .map(keyName)
+        .join(" / ") +
+      " or the arrow keys.",
+    "Aim at an enemy and hold left click or " +
+      keyName(keys.fire) +
+      " to fire.",
+    "Try another weapon with " + keyName(keys.slot2) + ".",
+  ][coachStep];
+}
 const clearInput = () => {
   held.clear();
   firing = false;
   orbit = false;
   sound.walk(false);
 };
+function unlockMenuMusic() {
+  if (phase === "title") sound.track("menu_bgm.mp3");
+}
+window.addEventListener("pointerdown", unlockMenuMusic, { capture: true });
+window.addEventListener("keydown", unlockMenuMusic, { capture: true });
+byId("testSound").onclick = () => sound.effect("shoot.wav");
 const playTrack = (name: string) => {
   track = name;
   sound.track(name);
@@ -103,9 +169,14 @@ function change(next: Phase, focus?: string) {
   visible("paused", next === "paused");
   visible("result", next === "dead" || next === "score");
   visible("settings", next === "settings");
+  visible("guide", next === "guide");
+  visible("controls", next === "controls");
   visible("error", next === "error");
   const bg =
     next === "title" ||
+    ((next === "guide" || next === "controls") &&
+      (helpOrigin === "title" ||
+        (helpOrigin === "settings" && origin === "title"))) ||
     (next === "settings" && origin === "title") ||
     next === "ending" ||
     next === "error";
@@ -134,18 +205,43 @@ function change(next: Phase, focus?: string) {
     canvas.focus({ preventScroll: true });
   }
 }
+const pictures = new Map<
+  string,
+  { image: HTMLImageElement; ready: boolean; failed: boolean }
+>();
+let artSequence: string[] | undefined;
 function updateBackdrop(now: number) {
   const seq = phase === "ending" ? endingFrames : titleFrames;
-  const url =
-    seq[
-      reduced()
-        ? 0
-        : Math.floor(now / (phase === "ending" ? 340 : 320)) % seq.length
-    ];
-  if (url && url !== artUrl) {
-    backdrop.style.backgroundImage = 'url("' + url + '")';
-    artUrl = url;
+  if (artSequence !== seq) {
+    artSequence = seq;
+    artIndex = -1;
+    nextFrame = 0;
   }
+  if (!seq.length || (reduced() && artIndex === 0) || now < nextFrame) return;
+  const index = reduced() ? 0 : (artIndex + 1) % seq.length,
+    url = seq[index];
+  let picture = pictures.get(url);
+  if (!picture) {
+    const image = new Image();
+    image.alt = "";
+    image.src = url;
+    const entry = { image, ready: false, failed: false };
+    pictures.set(url, entry);
+    void image.decode().then(
+      () => (entry.ready = true),
+      () => (entry.failed = true),
+    );
+    picture = entry;
+  }
+  if (picture.failed) {
+    artIndex = index;
+    nextFrame = now + 320;
+    return;
+  }
+  if (!picture.ready) return;
+  backdrop.replaceChildren(picture.image);
+  artIndex = index;
+  nextFrame = now + (phase === "ending" ? 340 : 320);
 }
 function title() {
   startStage = phase === "paused" || phase === "dead" ? stage : 0;
@@ -183,7 +279,7 @@ async function loadStage(index: number, score: number) {
     }
     await world.load(level);
     if (token !== generation) return;
-    sim = new Simulation(level, score);
+    sim = new Simulation({ ...level, walls: [...world.solids] }, score);
     sim.player.yaw = yaw;
     change("dialogue", "advance");
     showLine();
@@ -219,6 +315,7 @@ function advance() {
   }
   byId("stageIntro").textContent = campaign.levels[stage].name;
   introUntil = performance.now() + 2200;
+  coach();
   change("playing");
   playTrack(campaign.levels[stage].music);
   updateHud();
@@ -279,40 +376,107 @@ byId("nextStage").onclick = () => {
   showLine();
   playTrack("menu_bgm.mp3");
 };
-const movement = [
-  "KeyW",
-  "KeyA",
-  "KeyS",
-  "KeyD",
-  "ArrowUp",
-  "ArrowDown",
-  "ArrowLeft",
-  "ArrowRight",
-  "KeyQ",
-  "KeyE",
-];
+function helpBack() {
+  bindingUI.close();
+  change(helpOrigin);
+  byId(helpOrigin)
+    .querySelector<HTMLElement>(
+      phase === "settings" ? "[data-controls]" : lastHelp,
+    )
+    ?.focus();
+}
+let lastHelp = "[data-guide]";
+function openHelp(screen: "guide" | "controls") {
+  if (phase !== "title" && phase !== "settings" && phase !== "paused") return;
+  helpOrigin = phase;
+  lastHelp = screen === "guide" ? "[data-guide]" : "[data-controls]";
+  guideStep = 0;
+  showGuide();
+  change(screen, screen === "guide" ? "guideNext" : "controlsBack");
+}
+function showGuide() {
+  const steps = [
+    [
+      "Move and look",
+      "Use " +
+        [keys.forward, keys.left, keys.back, keys.right]
+          .map(keyName)
+          .join(" / ") +
+        " or the arrow keys to move. Hold the right mouse button and drag to orbit the camera.",
+    ],
+    [
+      "Aim and fire",
+      "Point at an enemy and hold left click or " +
+        keyName(keys.fire) +
+        " to shoot. Solid objects stop bullets. Move around cover for a clear shot.",
+    ],
+    [
+      "Survive the wave",
+      "Switch weapons with your equipment keys (first slot: " +
+        keyName(keys.slot1) +
+        "). Clear every enemy to continue. Take cover to let your shield recover. Press " +
+        keyName(keys.pause) +
+        " to pause and change controls.",
+    ],
+  ];
+  text("guideStep", "Field guide   " + (guideStep + 1) + " / 3");
+  text("guideHeading", steps[guideStep][0]);
+  text("guideCopy", steps[guideStep][1]);
+  text("guideNext", guideStep === 2 ? "Done" : "Next");
+}
+document
+  .querySelectorAll<HTMLElement>("[data-guide]")
+  .forEach((b) => (b.onclick = () => openHelp("guide")));
+document
+  .querySelectorAll<HTMLElement>("[data-controls]")
+  .forEach((b) => (b.onclick = () => openHelp("controls")));
+byId("guideNext").onclick = () => {
+  if (guideStep === 2) helpBack();
+  else {
+    guideStep++;
+    showGuide();
+  }
+};
+byId("guideBack").onclick = () => {
+  if (!guideStep) helpBack();
+  else {
+    guideStep--;
+    showGuide();
+  }
+};
+byId("controlsBack").onclick = helpBack;
 window.addEventListener("keydown", (e) => {
-  if (e.code === "Escape") {
+  if (phase === "controls" && bindingUI.capture(e)) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const action = actionFor(keys, e.code);
+  if (
+    (action === "pause" && ["playing", "paused"].includes(phase)) ||
+    (e.code === "Escape" && ["settings", "controls", "guide"].includes(phase))
+  ) {
     e.preventDefault();
     if (e.repeat) return;
     if (phase === "playing") pause();
     else if (phase === "paused") change("playing");
     else if (phase === "settings") back();
+    else helpBack();
     return;
   }
-  if (e.code === "Space" && (phase === "dialogue" || phase === "ending")) {
+  if (action === "advance" && (phase === "dialogue" || phase === "ending")) {
     e.preventDefault();
     if (!e.repeat) advance();
     return;
   }
-  if (phase !== "playing") return;
-  if (movement.includes(e.code)) {
-    e.preventDefault();
-    held.add(e.code);
+  if (phase !== "playing" || !action) return;
+  e.preventDefault();
+  held.add(e.code);
+  if (action.startsWith("slot")) {
+    slot = Number(action.slice(4));
+    if (slot !== 1) coach(2);
   }
-  if (/^Digit[1-7]$/.test(e.code)) slot = Number(e.code.slice(-1));
 });
-window.addEventListener("keyup", (e) => held.delete(e.code));
+window.addEventListener("keyup", (e) => {
+  held.delete(e.code);
+});
 canvas.oncontextmenu = (e) => e.preventDefault();
 canvas.onpointerdown = (e) => {
   if (
@@ -400,11 +564,12 @@ function tick(now: number) {
   if (!backdrop.hidden) updateBackdrop(now);
   if (phase === "playing" && sim && world) {
     if (now >= unlock && sim.outcome === "playing") {
-      const key = (...codes: string[]) =>
-        Number(codes.some((c) => held.has(c)));
-      yaw += (key("KeyE") - key("KeyQ")) * dt * 2 * prefs.sensitivity;
-      const right = key("KeyD", "ArrowRight") - key("KeyA", "ArrowLeft"),
-        forward = key("KeyW", "ArrowUp") - key("KeyS", "ArrowDown");
+      const key = (...codes: Action[]) =>
+        Number([...held].some((code) => codes.includes(actionFor(keys, code))));
+      yaw +=
+        (key("orbitRight") - key("orbitLeft")) * dt * 2 * prefs.sensitivity;
+      const right = key("right") - key("left"),
+        forward = key("forward") - key("back");
       const aim = world.aim(
         sim,
         (2 * px) / innerWidth - 1,
@@ -417,9 +582,11 @@ function tick(now: number) {
         moveZ: right * Math.sin(yaw) - forward * Math.cos(yaw),
         aimX: aim.x,
         aimZ: aim.z,
-        fire: firing,
+        fire: firing || !!key("fire"),
         weapon: slot,
       });
+      if (!coachDone && (oldX !== sim.player.x || oldZ !== sim.player.z))
+        coach(0);
       sound.walk(
         sim.outcome === "playing" &&
           Math.hypot(sim.player.x - oldX, sim.player.z - oldZ) > 0.001,
@@ -427,8 +594,10 @@ function tick(now: number) {
       for (const fx of sim.effects) {
         if (fx.id <= lastFx) continue;
         lastFx = fx.id;
-        if (fx.kind === "muzzle") sound.effect("shoot.wav");
-        else if (fx.kind === "explosion") sound.effect("explosion.mp3");
+        if (fx.kind === "muzzle") {
+          sound.effect("shoot.wav");
+          if (!coachDone) coach(1);
+        } else if (fx.kind === "explosion") sound.effect("explosion.mp3");
         else if (fx.kind === "impact") sound.effect("impact.ogg");
       }
       if (sim.player.hit > lastHit) sound.effect("hit.mp3");

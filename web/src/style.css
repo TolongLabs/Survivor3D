@@ -466,3 +466,55 @@ h2 {
 #unsupported .wordmark span {
   color: var(--violet);
 }
+
+#backdrop {
+  background-image: url("../../assets/images/backgrounds/title_screen/frame_0.png");
+}
+#backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+#bindings {
+  display: grid;
+  gap: 4px;
+}
+#bindings > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#bindings button {
+  min-width: 5.5rem;
+  padding: 0.25rem 0.6rem;
+}
+#guide .box p,
+#controls .box p {
+  line-height: 1.45;
+}
+.eyebrow {
+  color: var(--gold);
+}
+#bindingStatus {
+  min-height: 1.5em;
+  color: var(--gold);
+}
+#coach {
+  position: absolute;
+  bottom: 5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  padding: 8px 12px;
+  max-width: 90%;
+  width: max-content;
+}
+#coach button {
+  pointer-events: auto;
+  font-size: 0.85em;
+  margin-left: 8px;
+  padding: 3px 6px;
+}

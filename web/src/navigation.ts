@@ -27,6 +27,17 @@ export function wallIntersection(
     hi = Math.min(hi, far);
     if (lo >= hi) return Infinity;
   }
+  for (const edge of wall.edges ?? []) {
+    const start = edge.nx * a.x + edge.nz * a.z - edge.offset - padding;
+    const speed = edge.nx * (b.x - a.x) + edge.nz * (b.z - a.z);
+    if (Math.abs(speed) < 1e-9) {
+      if (start >= 0) return Infinity;
+      continue;
+    }
+    if (speed < 0) lo = Math.max(lo, -start / speed);
+    else hi = Math.min(hi, -start / speed);
+    if (lo >= hi) return Infinity;
+  }
   return lo;
 }
 
@@ -80,7 +91,9 @@ export class Navigation {
           p.x > w.x - radius &&
           p.x < w.x + w.w + radius &&
           p.z > w.z - radius &&
-          p.z < w.z + w.d + radius,
+          p.z < w.z + w.d + radius &&
+          (!w.edges ||
+            w.edges.every((e) => e.nx * p.x + e.nz * p.z < e.offset + radius)),
       )
     );
   }
@@ -90,11 +103,33 @@ export class Navigation {
       !this.walls.some((w) => wallIntersection(a, b, w, radius) !== Infinity)
     );
   }
-  move(p: Point, dx: number, dz: number, radius = ACTOR_RADIUS) {
+  move(
+    p: Point,
+    dx: number,
+    dz: number,
+    radius = ACTOR_RADIUS,
+    canEnter?: (next: Point) => boolean,
+  ) {
     const x = { x: p.x + dx, z: p.z };
-    if (this.clear(p, x, radius)) p.x = x.x;
+    if (dx && this.clear(p, x, radius) && (!canEnter || canEnter(x))) p.x = x.x;
     const z = { x: p.x, z: p.z + dz };
-    if (this.clear(p, z, radius)) p.z = z.z;
+    if (dz && this.clear(p, z, radius) && (!canEnter || canEnter(z))) p.z = z.z;
+  }
+  spawnPoint(p: Point): Point {
+    if (this.valid(p)) return { ...p };
+    let best: Point | undefined,
+      nearest = Infinity;
+    for (let i = 0; i < this.free.length; i++) {
+      if (!this.free[i]) continue;
+      const q = this.point(i),
+        d = Math.hypot(q.x - p.x, q.z - p.z);
+      if (d < nearest) {
+        nearest = d;
+        best = q;
+      }
+    }
+    if (!best) throw new Error("Map has no accessible spawn");
+    return best;
   }
   private index(p: Point) {
     const x = Math.floor(p.x / CELL),
