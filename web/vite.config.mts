@@ -5,4 +5,9 @@ import { fileURLToPath } from "node:url";
 const served = ["./", "../assets/", "../node_modules/"].map((path) =>
   fileURLToPath(new URL(path, import.meta.url)),
 );
-export default defineConfig({ server: { fs: { allow: served } } });
+export default defineConfig({
+  optimizeDeps: {
+    include: ["three", "three/addons/utils/BufferGeometryUtils.js"],
+  },
+  server: { fs: { allow: served } },
+});
