@@ -112,13 +112,28 @@ export class Landscape {
     const positions: number[] = [],
       shades: number[] = [],
       indices: number[] = [];
+    const ridges =
+      slug === "cursed_wasteland"
+        ? level.walls.filter(
+            (w) => Math.min(w.w, w.d) < 2 && Math.max(w.w, w.d) < 9,
+          )
+        : [];
     const swatches = colors[slug].map((c) => new T.Color(c));
     for (let j = 0; j < rows; j++)
       for (let i = 0; i < this.stride; i++) {
         const x = i - m,
           z = j - m;
         const edge = Math.max(0, -x, x - width, -z, z - depth);
-        const y0 = elevation(slug, x, z);
+        let y0 = elevation(slug, x, z);
+        if (edge === 0 && ridges.length) {
+          let ridge = 0;
+          for (const w of ridges) {
+            const dx = Math.max(w.x - x, x - w.x - w.w, 0),
+              dz = Math.max(w.z - z, z - w.z - w.d, 0);
+            ridge = Math.max(ridge, 1 - ramp(Math.hypot(dx, dz) / 1.4));
+          }
+          y0 += ridge * 0.9;
+        }
         const wave = Math.sin(x * 0.23 + z * 0.21) * Math.cos(z * 0.27);
         const basin =
           slug === "stranded_island"
@@ -254,21 +269,24 @@ export function horizon(land: Landscape) {
       if (slug === "overgrown_hamlet" && i % 3 !== 0) {
         piece(box, "#968774", x, y + h * 0.27, z, 4.8, h * 0.54, 4.2, a);
         piece(spire, "#606f63", x, y + h * 0.54 + 1.25, z, 7.3, 3.2, 7.1, a);
+        const treeBase = land.height(x + 2.7, z + 2.7) - 0.25;
         piece(
           column,
           "#666e60",
           x + 2.7,
-          y + h * 0.26,
+          treeBase + h * 0.26,
           z + 2.7,
           0.55,
           h * 0.55,
           0.55,
         );
-        piece(rock, "#587757", x + 2.7, y + h * 0.6, z + 2.7, 4, 3.6, 4);
+        piece(rock, "#587757", x + 2.7, treeBase + h * 0.6, z + 2.7, 4, 3.6, 4);
         continue;
       }
       piece(box, stone, x, y + h * 0.28, z, 2, h * 0.56, 2);
-      piece(box, stone, x + 4, y + h * 0.28, z, 2, h * 0.56, 2);
+      const bottom = land.height(x + 4, z) - 0.7,
+        top = y + h * 0.56;
+      piece(box, stone, x + 4, (bottom + top) / 2, z, 2, top - bottom, 2);
       piece(box, stone, x + 2, y + h * 0.56, z, 6.5, 1, 2.4);
       if (slug === "overgrown_hamlet")
         piece(rock, "#567651", x, y + h * 0.62, z, 5, 3.3, 5);

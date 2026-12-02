@@ -379,10 +379,19 @@ function updateHud() {
     "--value",
     (100 * shield) / tuning.player.shield + "%",
   );
-  text("stageLabel", "Level " + (stage + 1) + " · " + sim.level.name);
+  text("stageLabel", "Level " + (stage + 1) + " / " + sim.level.name);
   text("enemies", "Enemies " + sim.remaining);
   text("scoreLabel", "Score " + sim.score.toLocaleString());
-  text("weaponLabel", sim.weapon + " / 7   " + WEAPON_NAMES[sim.weapon - 1]);
+  text(
+    "weaponLabel",
+    sim.weapon +
+      " / 7   " +
+      (sim.weapon === 5
+        ? "Remington M10"
+        : sim.weapon === 7
+          ? "M32 Grenade Launcher"
+          : WEAPON_NAMES[sim.weapon - 1]),
+  );
   byId("reticle").style.left = px + "px";
   byId("reticle").style.top = py + "px";
 }
