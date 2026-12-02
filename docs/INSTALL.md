@@ -18,7 +18,9 @@ bun install --frozen-lockfile
 
 ## Play
 
-Start the 3D browser game from the repository root:
+Play the hosted game on a desktop or laptop with a keyboard and mouse. Phones and tablets display a desktop-required screen. [Play Survivor3D](https://survivor3d-three.vercel.app/).
+
+To start the browser game locally, run this from the repository root:
 
 ```sh
 bun run dev
@@ -58,6 +60,17 @@ git config core.hooksPath .githooks
 ```
 
 To remove that repository-specific override, use `git config --unset core.hooksPath`.
+
+## Publish a desktop build
+
+Maintainers deploy from the repository root with the Vercel CLI, Bun and uv installed. The project is `survivor3d` in the **Personal** workspace. Build locally so the campaign exporter has its locked Python environment.
+
+```sh
+vercel link --project survivor3d --scope heezijie2004-4778s-projects
+vercel pull --yes --environment=production --scope heezijie2004-4778s-projects
+vercel build --prod --scope heezijie2004-4778s-projects
+vercel deploy --prebuilt --prod --scope heezijie2004-4778s-projects
+```
 
 ## Troubleshooting
 

@@ -30,3 +30,5 @@ graphify-out/
 web/generated/
 web/public/media/
 web/dist/
+.vercel/
+.vercel_python_packages/
