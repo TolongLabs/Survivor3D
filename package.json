@@ -15,6 +15,7 @@
     "build": "bun run prepare:worlds && tsc --noEmit && bun --bun vite build web --base ./",
     "preview": "bun --bun vite preview web --base ./",
     "test:web": "bun test tests/web",
+    "test:playability": "bun tests/e2e/playability.ts",
     "test:e2e": "bun tests/e2e/campaign.ts"
   },
   "devDependencies": {

@@ -260,19 +260,21 @@ Open the local URL printed by Vite.
 
 ### Play The Game
 
-1. Open the title screen and select **Play**.
+1. Open **How to play** for the field guide, or select **Play** for first-run tips. Choose **Controls** on the title or pause screen to change and save your hotkeys.
 2. Press **Space** to advance the story dialogue.
 3. Survive each level as the game progresses through the campaign.
 
-| Action                   | Control                        |
+| Action                   | Default control                |
 | ------------------------ | ------------------------------ |
 | Move                     | WASD or arrow keys             |
 | Aim                      | Mouse                          |
-| Fire                     | Left mouse button              |
+| Fire                     | Left mouse button or F         |
 | Switch in-game equipment | Number keys 1–7                |
 | Pause                    | Escape or the HUD pause button |
 | Advance dialogue         | Space                          |
 | Orbit camera             | Right-drag or Q/E              |
+
+Music starts with your first click or keypress. Open **Settings → Test sound effect** to check effects at your selected volume.
 
 <a id="work-on-the-game"></a>
 

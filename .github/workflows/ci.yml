@@ -44,6 +44,7 @@ jobs:
             if ! kill -0 "$server" 2>/dev/null; then cat "$QA_DIR/server.log"; exit 1; fi
             sleep 1
           done
+          bun run test:playability
           bun run test:e2e
       - name: Save the campaign report and gameplay frames
         if: always() && github.event_name != 'push'

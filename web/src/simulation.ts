@@ -59,17 +59,17 @@ export type Outcome = "playing" | "won" | "dead";
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
 const yaw = (x: number, z: number) => Math.atan2(x, -z);
 const roundTimer = (n: number) => Math.max(0, n - 1e-9);
-const radius = 0.55;
+const bodyRadius = (kind: EnemyKind) => (kind.endsWith("Orc") ? 0.34 : 0.42);
 
 /** Earliest intersection of a projectile's entire movement segment with an actor. */
-function hitTime(a: Point, b: Point, target: Point): number {
+function hitTime(a: Point, b: Point, target: Enemy): number {
   const dx = b.x - a.x,
     dz = b.z - a.z,
     ox = a.x - target.x,
     oz = a.z - target.z;
   const len = dx * dx + dz * dz,
     dot = ox * dx + oz * dz,
-    c = ox * ox + oz * oz - radius * radius;
+    c = ox * ox + oz * oz - bodyRadius(target.kind) ** 2;
   if (c <= 0) return 0;
   const discriminant = dot * dot - len * c;
   if (discriminant < 0 || !len) return Infinity;
@@ -99,7 +99,7 @@ export class Simulation {
   ) {
     this.navigation = new Navigation(level.width, level.depth, level.walls);
     this.player = {
-      ...level.player,
+      ...this.navigation.spawnPoint(level.player),
       hp: tuning.player.hp,
       shield: tuning.player.shield,
       yaw: Math.PI,
@@ -144,6 +144,14 @@ export class Simulation {
       player,
       (input.moveX / magnitude) * speed * dt,
       (input.moveZ / magnitude) * speed * dt,
+      ACTOR_RADIUS,
+      (next) =>
+        !this.enemies.some(
+          (e) =>
+            e.hp > 0 &&
+            distance(next, e) < ACTOR_RADIUS + bodyRadius(e.kind) &&
+            distance(next, e) < distance(player, e),
+        ),
     );
     this.navigation.update(player);
     if (Math.hypot(input.aimX, input.aimZ) > 1e-5)
@@ -227,7 +235,8 @@ export class Simulation {
           ? stats.spread * (pellet / (stats.pellets - 1) - 0.5)
           : 0;
       this.shots.push({
-        ...muzzle,
+        x: this.player.x,
+        z: this.player.z,
         id: this.nextId++,
         weapon: this.weapon,
         life: stats.lifetime,
@@ -253,14 +262,14 @@ export class Simulation {
           hit = t;
         }
       }
-      // Normal bullets in the original do not consult collision sprites. Only explosive shots do.
-      if (stats.blast)
-        for (const wall of this.level.walls) {
-          const t = wallIntersection(shot, end, wall);
-          if (t < hit) {
-            hit = t;
-          }
+      let blocked = false;
+      for (const wall of this.level.walls) {
+        const t = wallIntersection(shot, end, wall);
+        if (Number.isFinite(t) && t <= hit) {
+          hit = t;
+          blocked = true;
         }
+      }
       shot.life = roundTimer(shot.life - dt);
       const fraction = Math.min(hit, 1);
       shot.x += (end.x - shot.x) * fraction;
@@ -277,7 +286,7 @@ export class Simulation {
           this.effect("impact", shot, 0.12, shot.yaw, shot.weapon);
           // Every living actor overlapping this first contact takes damage; the shot stops here.
           for (const e of this.enemies)
-            if (distance(shot, e) <= radius + 1e-8)
+            if (!blocked && distance(shot, e) <= bodyRadius(e.kind) + 1e-8)
               this.hurtEnemy(e, stats.damage);
         }
       } else if (shot.life > 0) alive.push(shot);

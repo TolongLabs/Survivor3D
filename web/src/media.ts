@@ -1,11 +1,17 @@
 import type { Preferences } from "./preferences";
-const sounds = import.meta.glob<string>("../../assets/audio/*", {
-  eager: true,
-  import: "default",
-  query: "?url",
-});
+import islandMusic from "./audio/lv1_bgm.ogg?url";
+const sounds = import.meta.glob<string>(
+  ["../../assets/audio/*", "!../../assets/audio/lv1_bgm.wav"],
+  {
+    eager: true,
+    import: "default",
+    query: "?url",
+  },
+);
 const path = (name: string) =>
-  sounds["../../assets/audio/" + name.split("/").pop()];
+  name.endsWith("lv1_bgm.wav")
+    ? islandMusic
+    : sounds["../../assets/audio/" + name.split("/").pop()];
 export class Soundtrack {
   private music = new Audio();
   private current = "";
@@ -40,7 +46,10 @@ export class Soundtrack {
     active = active && this.prefs.effects > 0 && !document.hidden;
     if (this.walking === active) return;
     this.walking = active;
-    if (active) void this.steps.play().catch(() => {});
+    if (active)
+      void this.steps.play().catch(() => {
+        this.walking = false;
+      });
     else {
       this.steps.pause();
       this.steps.currentTime = 0;
@@ -49,6 +58,8 @@ export class Soundtrack {
   stop() {
     this.music.pause();
     this.walk(false);
+    for (const effect of this.active) effect.pause();
+    this.active.clear();
   }
   effect(name: string) {
     if (!this.prefs.effects || document.hidden || this.active.size >= 12)
