@@ -220,6 +220,9 @@ export class World {
       if (max < 1.2 || max > 13 || min < 0.12) continue;
       if (level.slug === "stranded_island" && min > 0.6) continue;
       if (ravine?.(w)) continue;
+      // Wasteland collision stair-steps trace a continuous ridge. Their relief
+      // is already part of the heightfield; only broad outcrops need a cap.
+      if (level.slug === "cursed_wasteland" && min < 2) continue;
       // The two celestite energy wells already have raised bespoke meshes.
       if (
         level.slug === "celestite_facility" &&
@@ -329,16 +332,44 @@ export class World {
           0,
           -footing / 2,
           0,
-          w.w * 0.93,
+          w.w * (terrain && !vaultFacade ? 0.67 : 0.93),
           footing + 0.06,
-          w.d * 0.93,
+          w.d * (terrain && !vaultFacade ? 0.67 : 0.93),
         );
       this.addOccluder(group);
     }
     for (const prop of scenery[level.slug] ?? []) {
-      this.addOccluder(
-        makeScenery(this.kit, prop.kind, prop.x, prop.z, prop.scale),
+      const group = makeScenery(
+        this.kit,
+        prop.kind,
+        prop.x,
+        prop.z,
+        prop.scale,
       );
+      if (prop.kind === "console" || prop.kind === "reactor") {
+        const bounds = new T.Box3().setFromObject(group);
+        const samples = [bounds.min.x, bounds.max.x].flatMap((x) =>
+          [bounds.min.z, bounds.max.z].map((z) => land.height(x, z)),
+        );
+        const top = Math.max(land.height(prop.x, prop.z), ...samples);
+        const depth = top - Math.min(...samples);
+        if (depth > 0.04) {
+          const scale = group.scale.x;
+          group.position.y = top - land.height(prop.x, prop.z);
+          this.kit.piece(
+            group,
+            "#394553",
+            0,
+            -depth / (2 * scale),
+            0,
+            (bounds.max.x - bounds.min.x) / scale,
+            depth / scale + 0.02,
+            (bounds.max.z - bounds.min.z) / scale,
+            prop.kind === "reactor" ? "cylinder" : "box",
+          );
+        }
+      }
+      this.addOccluder(group);
     }
     this.player = makeActor(this.kit, "player", level.player.x, level.player.z);
     this.player.root.scale.setScalar(0.71);
@@ -443,16 +474,30 @@ export class World {
         : isFacade
           ? { ...w, d: Math.min(0.48, w.d) }
           : w;
-    this.mapPanel(
-      group,
-      width * 1.025,
-      depth * 1.025,
-      source,
-      level,
-      material,
-      new T.Vector3(0, h + 0.003, 0),
-      -Math.PI / 2,
-    );
+    if (vault) {
+      this.kit.piece(
+        group,
+        "#9fb5c2",
+        0,
+        h + 0.03,
+        0,
+        width * 1.025,
+        0.07,
+        depth * 1.025,
+      );
+      for (let x = -width / 2 + 0.75; x < width / 2; x += 1)
+        this.kit.piece(group, "#849aaa", x, h + 0.07, 0, 0.04, 0.025, depth);
+    } else
+      this.mapPanel(
+        group,
+        width * 1.025,
+        depth * 1.025,
+        source,
+        level,
+        material,
+        new T.Vector3(0, h + 0.003, 0),
+        -Math.PI / 2,
+      );
     if (isFacade) {
       // Original hand-painted stone courses, doors and metal shutters on the two broad faces.
       for (const side of [-1, 1])
@@ -814,6 +859,16 @@ export class World {
           y + (land.height(sx, sz) - y) / t + 0.5,
         );
       }
+    }
+    const maxEye = playerY + 8;
+    if (this.desiredCamera.y > maxEye) {
+      // Keep the viewing angle over a steep bank with a shorter boom.
+      const scale = (maxEye - playerY) / (this.desiredCamera.y - playerY);
+      this.desiredCamera.x =
+        player.x + (this.desiredCamera.x - player.x) * scale;
+      this.desiredCamera.z =
+        player.z + (this.desiredCamera.z - player.z) * scale;
+      this.desiredCamera.y = maxEye;
     }
     if (!this.cameraReady) {
       this.camera.position.copy(this.desiredCamera);

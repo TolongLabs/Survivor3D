@@ -303,6 +303,8 @@ h2 {
   color: var(--gold);
 }
 #weaponLabel {
+  background: rgb(20 18 32 / 90%);
+  padding: 2px 8px;
   position: absolute;
   bottom: 18px;
   right: 18px;
