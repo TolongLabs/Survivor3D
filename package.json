@@ -3,14 +3,28 @@
   "private": true,
   "packageManager": "bun@1.4.2",
   "scripts": {
-    "dev": "uv run --locked python app/main.py",
+    "dev": "bun run prepare:worlds && bun --bun vite web --base ./",
     "test": "uv run --locked python -m unittest discover -s tests -v",
-    "lint": "uv run --locked ruff check app tests",
-    "check": "uv lock --check && bun run lint && bun run test && bun run format:check",
-    "format": "prettier --write \"**/*.{md,json,yml,yaml}\"",
-    "format:check": "prettier --check \"**/*.{md,json,yml,yaml}\""
+    "lint": "uv run --locked ruff check app tests tools",
+    "check": "uv lock --check && bun run lint && bun run test && bun run build && bun run test:web && bun run format:check",
+    "format": "prettier --write \"**/*.{md,json,yml,yaml}\" \"web/**/*.{ts,mts,css,html}\" \"tests/{web,e2e}/**/*.ts\"",
+    "format:check": "prettier --check \"**/*.{md,json,yml,yaml}\" \"web/**/*.{ts,mts,css,html}\" \"tests/{web,e2e}/**/*.ts\"",
+    "classic": "uv run --locked python app/main.py",
+    "prepare:worlds": "uv run --locked python tools/export_campaign.py",
+    "dev:e2e": "bun run prepare:worlds && bun --bun vite web --base ./ --mode e2e --host 127.0.0.1 --strictPort --port 4173",
+    "build": "bun run prepare:worlds && tsc --noEmit && bun --bun vite build web --base ./",
+    "preview": "bun --bun vite preview web --base ./",
+    "test:web": "bun test tests/web",
+    "test:e2e": "bun tests/e2e/campaign.ts"
   },
   "devDependencies": {
-    "prettier": "3.6.2"
+    "@types/three": "0.187.0",
+    "playwright-core": "1.65.2",
+    "prettier": "3.6.2",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  },
+  "dependencies": {
+    "three": "0.187.0"
   }
 }

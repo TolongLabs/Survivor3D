@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Repository instructions for coding agents. Survivor is a desktop Python/Pygame game, not a web service.
+Repository instructions for coding agents. Survivor has a local Three.js/TypeScript browser edition and a classic Python/Pygame desktop edition, not a hosted web service.
 
 ## Rules
 

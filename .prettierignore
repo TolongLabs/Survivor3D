@@ -3,3 +3,7 @@
 node_modules/
 assets/
 graphify-out/
+
+web/generated/
+web/public/media/
+web/dist/

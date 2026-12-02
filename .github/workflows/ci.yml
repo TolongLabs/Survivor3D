@@ -16,7 +16,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
@@ -28,3 +28,28 @@ jobs:
       - run: uv sync --locked
       - run: bun install --frozen-lockfile
       - run: bun run check
+      - name: Install pinned Chromium for campaign QA
+        if: github.event_name != 'push'
+        run: bunx --no-install playwright-core install --with-deps --only-shell chromium
+      - name: Play from title to ending
+        if: github.event_name != 'push'
+        run: |
+          export QA_DIR="$RUNNER_TEMP/campaign-qa"
+          mkdir -p "$QA_DIR"
+          bun run dev:e2e > "$QA_DIR/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in {1..60}; do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then break; fi
+            if ! kill -0 "$server" 2>/dev/null; then cat "$QA_DIR/server.log"; exit 1; fi
+            sleep 1
+          done
+          bun run test:e2e
+      - name: Save the campaign report and gameplay frames
+        if: always() && github.event_name != 'push'
+        uses: actions/upload-artifact@v7
+        with:
+          name: campaign-qa
+          path: ${{ runner.temp }}/campaign-qa/
+          if-no-files-found: ignore
+          retention-days: 7

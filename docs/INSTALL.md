@@ -3,8 +3,8 @@
 ## Prerequisites
 
 - [uv](https://docs.astral.sh/uv/getting-started/installation/) for Python and dependencies.
-- [Bun](https://bun.sh/docs/installation) for repository tasks.
-- Git and a graphical desktop to play; headless checks do not need a display.
+- [Bun](https://bun.sh/docs/installation) for browser launch, builds and repository tasks.
+- Git, a modern desktop browser with WebGL support, mouse and keyboard for browser play; a graphical desktop with SDL support for classic play.
 
 ## Set up
 
@@ -18,21 +18,40 @@ bun install --frozen-lockfile
 
 ## Play
 
-From the repository root:
+Start the 3D browser game from the repository root:
 
 ```sh
 bun run dev
 ```
 
-The equivalent Python command is `uv run --locked python app/main.py`. A compatibility installation using Python 3.12 in a virtual environment and `pip install -r requirements.txt` is available for players who do not use uv or Bun. Then run `python app/main.py` from the repository root. The requirements file lists the original runtime pins only; it is not the development lockfile.
+Open the local URL printed by Vite. The launch command prepares campaign data and media from the original game.
 
-## Check
+To launch the classic Pygame edition instead:
 
 ```sh
+bun run classic
+```
+
+The equivalent Python command is `uv run --locked python app/main.py`. A compatibility installation using Python 3.12 in a virtual environment and `pip install -r requirements.txt` is available for classic players who do not use uv or Bun. Then run `python app/main.py` from the repository root. The requirements file lists the original runtime pins only; it is not the development lockfile.
+
+## Build and check
+
+```sh
+bun run build
 bun run check
 ```
 
-See [Commands](agents/commands.md) for individual tasks. To enable the local opt-in pre-commit check:
+The browser build writes static files to `web/dist/`. Serve them locally with `bun run preview`. See [Commands](agents/commands.md) for individual tasks.
+
+For a real-browser campaign check:
+
+1. Install the test browser with `bunx playwright-core install chromium`, or set `CHROMIUM_PATH` to an existing Chromium executable.
+2. Start `bun run dev:e2e` and leave it running.
+3. From a second terminal, run `bun run test:e2e`.
+
+The test writes screenshots and a report to `.git/campaign-qa/` by default. Pull requests and manual CI runs also exercise this path in Chromium and keep the `campaign-qa` artifact for seven days.
+
+To enable the local opt-in pre-commit check:
 
 ```sh
 git config core.hooksPath .githooks
@@ -42,9 +61,11 @@ To remove that repository-specific override, use `git config --unset core.hooksP
 
 ## Troubleshooting
 
-| Symptom                               | Action                                                                                                     |
-| ------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| File not found under assets           | Run from the repository root and check exact filename case.                                                |
-| Python dependency unavailable         | Confirm Python 3.12 and run `uv sync --locked`.                                                            |
-| Display or mixer initialization fails | Play on a desktop with usable video and audio. Run `bun run test` to exercise headless startup separately. |
-| Formatter reports files               | Run `bun run format`, then inspect the changes.                                                            |
+| Symptom                                       | Action                                                                                                     |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| File not found under assets                   | Run from the repository root and check exact filename case.                                                |
+| Python dependency unavailable                 | Confirm Python 3.12 and run `uv sync --locked`.                                                            |
+| Browser dependency unavailable                | Run `bun install --frozen-lockfile` and retry.                                                             |
+| Browser cannot render the scene               | Confirm the browser has WebGL support and hardware acceleration enabled.                                   |
+| Classic display or mixer initialization fails | Play on a desktop with usable video and audio. Run `bun run test` to exercise headless startup separately. |
+| Formatter reports files                       | Run `bun run format`, then inspect the changes.                                                            |

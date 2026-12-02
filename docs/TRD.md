@@ -2,9 +2,24 @@
 
 ## Runtime
 
-Python 3.12 is the supported development baseline. The game uses Pygame CE, PyTMX and NumPy at the versions recorded in [pyproject.toml](../pyproject.toml). Bun runs development tasks and Markdown formatting; the game itself does not require JavaScript.
+The 3D edition uses TypeScript, Three.js and Vite. Bun installs locked browser dependencies, launches the local development server and runs checks. Python 3.12 is the supported baseline for the classic game and campaign exporter. The classic edition uses Pygame CE, PyTMX and NumPy at the versions recorded in [pyproject.toml](../pyproject.toml).
 
-## Module map
+## Browser module map
+
+| Module                                                                 | Responsibility                                                                                       |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| [export_campaign.py](../tools/export_campaign.py)                      | Reads the canonical Python campaign and Tiled maps, generates browser campaign data and local media. |
+| [types.ts](../web/src/types.ts)                                        | Shared campaign, level, spawn and collision data types.                                              |
+| [simulation.ts](../web/src/simulation.ts)                              | Time-based movement, spawning, weapon behavior, enemy attacks, health, shield, score and outcomes.   |
+| [navigation.ts](../web/src/navigation.ts)                              | Collision-safe movement and grid-based enemy routing.                                                |
+| [world.ts](../web/src/world.ts)                                        | Chase camera, world projection, scene management and visual effects.                                 |
+| [meshes.ts](../web/src/meshes.ts), [scenery.ts](../web/src/scenery.ts) | Animated actors and 3D landmarks.                                                                    |
+
+One world unit is one source tile (64 pixels): X increases right, Z increases south, and Y is vertical in the rendered world. The exporter converts the original collision rectangles, taking rotated boxes into account. Ground textures use the original TMX/TSX tile art. Authored scenery is visual; map collision data controls movement.
+
+Simulation advances separately from rendering. Normal projectiles retain the classic collision rules; explosive projectiles detonate when they strike an enemy or collision rectangle. Enemy movement uses a shared navigation grid with collision-safe relocation for distant or trapped enemies. The exporter reads the seven weapon tunings, enemy attack frames and player stats from the classic source. Stage one resets the score on retry. Later stages keep the points earned before death, as in the classic game.
+
+## Classic module map
 
 | Module                                                           | Responsibility                                                       |
 | ---------------------------------------------------------------- | -------------------------------------------------------------------- |
@@ -23,10 +38,10 @@ Python 3.12 is the supported development baseline. The game uses Pygame CE, PyTM
 - [assets/images/](../assets/images/) holds characters, weapons, UI and backgrounds.
 - [assets/audio/](../assets/audio/) and [assets/fonts/](../assets/fonts/) hold local runtime resources.
 
-Paths in the source are relative to the repository root. Launch there so image, font and audio paths resolve. Preserve exact filename capitalization, especially on Linux. Keep TMX, TSX and image references consistent.
+Launch from the repository root so source asset paths resolve. Preserve exact filename capitalization, especially on Linux. Keep TMX, TSX and image references consistent. The browser exporter writes local generated files to `web/generated/` and `web/public/media/`; do not edit or commit generated output.
 
 ## Verification
 
-The headless smoke test initializes SDL dummy video and audio drivers before importing the game. It exercises bounded startup and loading without entering the full event loop. A desktop run is still needed for display, input, audible output and campaign playtesting.
+The classic headless smoke test initializes SDL dummy video and audio drivers before importing the game. The browser simulation tests exercise the six maps with normal inputs, combat mechanics and collision invariants. The separate browser campaign test exercises actual browser input and progression. A classic desktop run and physical audio checks are still needed to assess display, input and audible playback on the target hardware.
 
 See [Install](INSTALL.md) and [Commands](agents/commands.md).
