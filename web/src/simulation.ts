@@ -83,6 +83,7 @@ export class Simulation {
   enemies: Enemy[] = [];
   shots: Shot[] = [];
   effects: Effect[] = [];
+  readonly emitted: Effect["kind"][] = [];
   score: number;
   remaining: number;
   outcome: Outcome = "playing";
@@ -114,6 +115,7 @@ export class Simulation {
     );
   }
   step(dtSeconds: number, input: Input) {
+    this.emitted.length = 0;
     // Substeps keep motion and collision stable regardless of browser frame pacing.
     if (
       !Number.isFinite(dtSeconds) ||
@@ -209,6 +211,7 @@ export class Simulation {
     weapon = 0,
     enemyKind?: EnemyKind,
   ) {
+    this.emitted.push(kind);
     this.effects.push({
       id: this.nextId++,
       x: pos.x,
