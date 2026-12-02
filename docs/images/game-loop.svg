@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 210" role="img" aria-labelledby="title desc">
+  <title id="title">Survivor game loop</title>
+  <desc id="desc">The game reads input, updates world state, draws sprites and UI, and presents the frame. The next frame repeats the loop.</desc>
+  <rect width="1000" height="210" rx="18" fill="#171524"/>
+  <g font-family="system-ui, sans-serif" font-size="17" fill="#f1eef7" text-anchor="middle">
+    <rect x="24" y="46" width="208" height="106" rx="10" fill="#26233a" stroke="#a892db"/>
+    <rect x="272" y="46" width="208" height="106" rx="10" fill="#26233a" stroke="#a892db"/>
+    <rect x="520" y="46" width="208" height="106" rx="10" fill="#26233a" stroke="#a892db"/>
+    <rect x="768" y="46" width="208" height="106" rx="10" fill="#26233a" stroke="#64d6c8"/>
+    <g font-weight="700" font-size="20"><text x="128" y="82">01 · INPUT</text><text x="376" y="82">02 · UPDATE</text><text x="624" y="82">03 · DRAW</text><text x="872" y="82">04 · PRESENT</text></g>
+    <g fill="#c8c1db" font-size="15"><text x="128" y="112">Events, keys, mouse</text><text x="376" y="112">Game &amp; level state</text><text x="624" y="112">Camera, world, HUD</text><text x="872" y="112">Display &amp; transition</text></g>
+    <g fill="#64d6c8"><text x="252" y="105">→</text><text x="500" y="105">→</text><text x="748" y="105">→</text></g>
+    <path d="M872 152v28H128v-28" fill="none" stroke="#827b9d" stroke-width="2" stroke-dasharray="5 5"/><path d="M123 161l5-9 5 9" fill="none" stroke="#827b9d" stroke-width="2"/>
+    <rect x="445" y="168" width="110" height="24" rx="6" fill="#171524"/><text x="500" y="185" font-size="14" fill="#c8c1db">NEXT FRAME</text>
+  </g>
+</svg>

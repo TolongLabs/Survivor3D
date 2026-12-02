@@ -29,7 +29,7 @@ SHIELD_BAR_PATH = f"{UI_PATH}/shield"
 ENEMY_INDICATOR_PATH = f"{UI_PATH}/enemy"
 MAP_TITLES_PATH = f"{UI_PATH}/map_titles"
 
-HUD_PATH = f"{UI_PATH}/hud"
+HUD_PATH = f"{UI_PATH}/HUD"
 LOW_HEALTH_PATH = f"{HUD_PATH}/low_health.png"
 PAUSE_BUTTON_PATH = f"{HUD_PATH}/pause_btn.png"
 PAUSE_FRAME_PATH = f"{HUD_PATH}/pause_frame.png"

@@ -1,0 +1,16 @@
+{
+  "name": "survivor3d",
+  "private": true,
+  "packageManager": "bun@1.4.2",
+  "scripts": {
+    "dev": "uv run --locked python app/main.py",
+    "test": "uv run --locked python -m unittest discover -s tests -v",
+    "lint": "uv run --locked ruff check app tests",
+    "check": "uv lock --check && bun run lint && bun run test && bun run format:check",
+    "format": "prettier --write \"**/*.{md,json,yml,yaml}\"",
+    "format:check": "prettier --check \"**/*.{md,json,yml,yaml}\""
+  },
+  "devDependencies": {
+    "prettier": "3.6.2"
+  }
+}
