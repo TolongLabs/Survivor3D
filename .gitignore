@@ -26,3 +26,7 @@ Thumbs.db
 
 # Local agent artifacts
 graphify-out/
+
+web/generated/
+web/public/media/
+web/dist/

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#141220" />
+    <link rel="icon" href="data:," />
+    <title>Survivor3D</title>
+  </head>
+  <body>
+    <main id="game" aria-label="Survivor3D">
+      <canvas
+        id="world"
+        tabindex="-1"
+        aria-label="Third-person game world"
+      ></canvas>
+      <div id="backdrop" aria-hidden="true"></div>
+      <section id="title" class="screen">
+        <div class="title-menu">
+          <h1>Survivor<span>3D</span></h1>
+          <button id="play" class="primary">Play</button
+          ><button data-settings>Settings</button>
+        </div>
+      </section>
+      <section id="loading" class="screen shade" hidden>
+        <p role="status">Loading…</p>
+      </section>
+      <div id="hud" hidden>
+        <div class="vitals">
+          <div class="bar health">
+            <span>Health</span><b id="hp">100</b><i></i>
+          </div>
+          <div class="bar shield">
+            <span>Shield</span><b id="shield">20</b><i></i>
+          </div>
+        </div>
+        <button id="pause" title="Pause (Esc)" aria-label="Pause">Ⅱ</button>
+        <div class="status">
+          <strong id="stageLabel"></strong><span id="enemies"></span
+          ><span id="scoreLabel"></span>
+        </div>
+        <div id="weaponLabel"></div>
+        <div id="stageIntro"></div>
+        <div id="reticle">+</div>
+      </div>
+      <section id="story" class="screen" hidden>
+        <button id="advance" class="dialogue" aria-label="Advance dialogue">
+          <span class="speaker">Veyra</span
+          ><span id="line" aria-live="polite"></span><small>Space ▸</small>
+        </button>
+      </section>
+      <section id="paused" class="screen shade" hidden>
+        <div class="box small">
+          <h2>Game paused</h2>
+          <p class="controls">
+            WASD to move · Mouse to aim<br />Left click to fire · 1–7 to
+            switch<br />Right drag or Q / E to orbit
+          </p>
+          <button id="resume" class="primary">Resume</button
+          ><button data-settings>Settings</button
+          ><button data-title>Return to title</button>
+        </div>
+      </section>
+      <section id="result" class="screen shade" hidden>
+        <div class="box small">
+          <h2 id="resultTitle"></h2>
+          <p id="resultStats"></p>
+          <button id="nextStage" class="primary"></button
+          ><button data-title>Return to title</button>
+        </div>
+      </section>
+      <section id="settings" class="screen shade" hidden>
+        <form class="box preferences" aria-labelledby="settingsTitle">
+          <h2 id="settingsTitle">Settings</h2>
+          <label for="sensitivity"
+            >Camera sensitivity <output for="sensitivity"></output></label
+          ><input id="sensitivity" type="range" min="0.4" max="2" step="0.1" />
+          <label for="music">Music <output for="music"></output></label
+          ><input id="music" type="range" min="0" max="100" />
+          <label for="effects"
+            >Sound effects <output for="effects"></output></label
+          ><input id="effects" type="range" min="0" max="100" />
+          <div class="motion">
+            <label for="motion">Reduced motion</label
+            ><select id="motion">
+              <option value="system">System</option>
+              <option value="on">On</option>
+              <option value="off">Off</option>
+            </select>
+          </div>
+          <div class="actions">
+            <button type="button" id="reset">Restore defaults</button
+            ><button type="button" class="primary" id="back">Back</button>
+          </div>
+        </form>
+      </section>
+      <section id="error" class="screen shade" hidden>
+        <div class="box small">
+          <h2>Couldn’t load the game</h2>
+          <p id="errorText"></p>
+          <button data-title>Return to title</button>
+        </div>
+      </section>
+      <div id="veil" aria-hidden="true"></div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

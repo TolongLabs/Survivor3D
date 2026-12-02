@@ -1,0 +1,432 @@
+@font-face {
+  font-family: Thaleah;
+  src: url("../../assets/fonts/ThaleahFat.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: Pixellari;
+  src: url("../../assets/fonts/Pixellari.ttf") format("truetype");
+  font-display: swap;
+}
+:root {
+  --night: #141220;
+  --surface: #241d31;
+  --line: #655078;
+  --ink: #fff2d8;
+  --muted: #c8b9c8;
+  --gold: #ffd275;
+  --violet: #b99be8;
+  color: var(--ink);
+  background: var(--night);
+  font-family: Pixellari, monospace;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+#game {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button {
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--line);
+  padding: 0.55em 1em;
+  cursor: pointer;
+}
+button:hover {
+  border-color: var(--gold);
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+.primary {
+  background: var(--gold);
+  color: var(--night);
+  border-color: var(--gold);
+}
+#backdrop,
+#world,
+.screen,
+#hud {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#world {
+  outline: none;
+  touch-action: none;
+}
+#game[data-phase="playing"] #world {
+  cursor: none;
+}
+#backdrop {
+  pointer-events: none;
+  background: var(--night) center/cover no-repeat;
+  image-rendering: pixelated;
+}
+.screen {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+}
+.shade {
+  background: rgb(20 18 32/0.76);
+}
+#game:not(.reduced) .entering {
+  animation: reveal 180ms ease-out;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+h1,
+h2,
+h3,
+.status,
+#stageIntro,
+#weaponLabel,
+.bar {
+  font-family: Thaleah, Pixellari, monospace;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h2 {
+  font-size: clamp(38px, 5.3vh, 56px);
+  line-height: 1;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+.title-menu {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  align-self: center;
+  margin-top: -6vh;
+}
+.title-menu h1 {
+  font-size: clamp(70px, 13vw, 175px);
+  text-transform: uppercase;
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  text-shadow:
+    4px 5px #25162d,
+    0 0 30px #2c173d;
+  margin: 0 0 20px;
+}
+.title-menu h1 span {
+  color: var(--gold);
+  font-size: 0.55em;
+  vertical-align: super;
+}
+.title-menu button,
+.box.small button {
+  min-width: 10rem;
+}
+.box {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  width: min(450px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  padding: 28px;
+}
+.box.small {
+  width: auto;
+  min-width: min(320px, 94vw);
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+.box.small p {
+  max-width: 32ch;
+  line-height: 1.35;
+}
+.preferences h2 {
+  margin-bottom: clamp(22px, 4.7vh, 44px);
+}
+.preferences label,
+.motion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 18px;
+}
+.preferences output,
+.preferences select {
+  color: var(--gold);
+}
+.preferences input {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+  margin: 8px 0 14px;
+}
+.preferences input::-webkit-slider-runnable-track {
+  height: 5px;
+  background: linear-gradient(
+    to right,
+    var(--gold) var(--progress),
+    var(--line) var(--progress)
+  );
+}
+.preferences input::-moz-range-track {
+  height: 5px;
+  background: var(--line);
+}
+.preferences input::-moz-range-progress {
+  height: 5px;
+  background: var(--gold);
+}
+.preferences input::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 18px;
+  margin-top: -6px;
+  border: 0;
+  background: var(--ink);
+}
+.preferences input::-moz-range-thumb {
+  width: 10px;
+  height: 18px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+}
+.motion {
+  margin: 6px 0 24px;
+}
+.motion select {
+  background: var(--surface);
+  border: 0;
+  padding: 6px;
+  font-size: 17px;
+  cursor: pointer;
+}
+.actions {
+  border-top: 2px solid var(--line);
+  padding-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.actions #reset {
+  padding-left: 0;
+  background: none;
+  border-color: transparent;
+  color: var(--muted);
+}
+#hud {
+  pointer-events: none;
+  text-shadow:
+    2px 2px #191321,
+    -1px -1px #191321;
+}
+#hud button {
+  pointer-events: auto;
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  color: var(--gold);
+}
+.vitals {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  display: grid;
+  gap: 8px;
+}
+.bar {
+  min-width: 142px;
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+  position: relative;
+  background: #211a2de0;
+  padding: 2px 10px 8px;
+  font-size: 22px;
+  line-height: 1.1;
+}
+.bar i {
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  width: var(--value, 100%);
+  height: 4px;
+  background: #ef886b;
+}
+.shield i {
+  background: #99b8ed;
+}
+.status {
+  position: absolute;
+  bottom: 18px;
+  left: 18px;
+  display: grid;
+  gap: 2px;
+  font-size: clamp(18px, 2.8vh, 28px);
+}
+.status strong,
+#stageIntro {
+  color: var(--gold);
+}
+#weaponLabel {
+  position: absolute;
+  bottom: 18px;
+  right: 18px;
+  font-size: clamp(18px, 2.8vh, 28px);
+}
+#stageIntro {
+  position: absolute;
+  top: 16%;
+  width: 100%;
+  text-align: center;
+  font-size: clamp(32px, 6vh, 64px);
+}
+#reticle {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font: 22px monospace;
+  color: white;
+}
+#story {
+  align-items: end;
+  background: linear-gradient(transparent 48%, rgb(20 18 32/0.55));
+  padding: 0 12px min(6vh, 48px);
+}
+.dialogue {
+  position: relative;
+  text-align: left;
+  width: min(650px, 95vw);
+  aspect-ratio: 174/46;
+  padding: 3% 7% 3% 18%;
+  border: 0;
+  background: transparent
+    url("../../assets/images/ui/dialogues/veyra_dialogue.png") center/100% 100%
+    no-repeat;
+  color: #22182d;
+  image-rendering: pixelated;
+}
+.dialogue .speaker,
+.dialogue #line,
+.dialogue small {
+  position: absolute;
+  left: 26%;
+  right: 6%;
+}
+.speaker {
+  top: 12%;
+  color: #553668;
+  font-family: Thaleah, monospace;
+  font-size: clamp(20px, 3.5vw, 34px);
+}
+#line {
+  top: 37%;
+  font-size: clamp(14px, 2.15vw, 23px);
+  line-height: 1.12;
+  white-space: pre-line;
+}
+.dialogue small {
+  bottom: 8%;
+  text-align: right;
+  font-size: 12px;
+  color: #46324c;
+}
+#veil {
+  position: absolute;
+  inset: 0;
+  background: var(--night);
+  pointer-events: none;
+  opacity: 0;
+}
+#game.low-health[data-phase="playing"] #hud {
+  box-shadow: inset 0 0 clamp(30px, 7vw, 90px) rgba(177, 33, 53, 0.48);
+}
+.controls {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+@media (max-height: 480px) {
+  .preferences {
+    padding: 15px 24px;
+  }
+  .preferences h2 {
+    margin-bottom: 12px;
+  }
+  .preferences input {
+    margin-bottom: 5px;
+  }
+  .motion {
+    margin-bottom: 8px;
+  }
+  .actions {
+    padding-top: 8px;
+  }
+}
+
+/* Reuse the classic HUD’s pixel art over a separate, full-resolution interface. */
+#hud #pause {
+  width: 39px;
+  height: 39px;
+  padding: 0;
+  border: 0;
+  font-size: 0;
+  background: transparent url("../../assets/images/ui/HUD/pause_btn.png")
+    center/contain no-repeat;
+  image-rendering: pixelated;
+}
+.status > * {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.status > *::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background: center / contain no-repeat;
+  image-rendering: pixelated;
+}
+#stageLabel::before {
+  background-image: url("../../assets/images/ui/HUD/map_icon.png");
+}
+#enemies::before {
+  background-image: url("../../assets/images/ui/HUD/enemy_icon.png");
+}
+#scoreLabel::before {
+  background-image: url("../../assets/images/ui/HUD/score_icon.png");
+}

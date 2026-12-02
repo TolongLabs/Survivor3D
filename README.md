@@ -14,7 +14,7 @@
   <h1>Survivor3D</h1>
 
   <p>
-    A story-driven pixel-art survival shooter across six worlds shaped by NexPrime.
+    A story-driven 3D pixel-art survival shooter across six worlds shaped by NexPrime.
     <br />
     <a href="#quick-setup"><strong>Quick Setup &rarr;</strong></a>
     &middot;
@@ -89,11 +89,11 @@
 
 ## About The Project
 
-Survivor3D is the home of **Survivor**, a 2D top-down desktop survival game built with Python and Pygame CE. It began as a group programming assignment in late 2024.
+Survivor3D is the home of **Survivor**, a single-player survival game with a Three.js browser edition and its original 2D top-down Python/Pygame CE edition.
 
 The world has fallen to ruin. With Veyra as your guide, travel from Stranded Island to Celestite Facility through **six distinct levels**, each with its own terrain, story beats and enemies.
 
-The game runs locally without an account, server or network connection. The modernized workspace keeps the original game and assets while making development reproducible for humans and coding agents.
+Play the 3D edition through a local web server, or launch the original desktop game. Both editions use bundled assets and need no online service, account or API key to play.
 
 <a id="links"></a>
 
@@ -114,7 +114,7 @@ The game runs locally without an account, server or network connection. The mode
 
 ### A Journey With Veyra
 
-Veyra awakens the survivor and reveals what happened to the world. Dialogue introduces each new environment before the player takes control.
+Veyra awakens the survivor and reveals what happened to the world. Dialogue introduces each new environment before the player takes control. The frame below is from the classic edition.
 
 <p align="center">
   <img src="docs/images/dialogue.webp" alt="Veyra's opening dialogue: Awaken, survivor. The world has fallen to ruin." width="100%" />
@@ -126,7 +126,15 @@ Veyra awakens the survivor and reveals what happened to the world. Dialogue intr
 
 ### Screenshots
 
-Actual 1280 × 720 frames captured from the current Pygame game using SDL's headless display driver. The banner above is original promotional artwork, not a game screenshot.
+**3D browser edition**
+
+<p align="center">
+  <img src="docs/images/campaign-3d.webp" alt="Survivor3D chase-camera gameplay showing the survivor in the 3D world" width="100%" />
+</p>
+
+**Classic Pygame edition**
+
+Actual 1280 × 720 frames captured from the classic Pygame game using SDL's headless display driver. The banner above is original promotional artwork, not a game screenshot.
 
 <p align="center">
   <img src="docs/images/gameplay.webp" alt="Stranded Island showing the player, health and shield bars, score, enemy counter and on-screen control hints" width="100%" />
@@ -159,8 +167,8 @@ Actual 1280 × 720 frames captured from the current Pygame game using SDL's head
   <img src="docs/images/game-loop.svg" alt="Game loop: input, update world state, draw sprites and HUD, present the frame, repeat" width="100%" />
 </p>
 
-1. **Receive.** Pygame reads events, movement and mouse input.
-2. **Update.** `Game` advances the current screen and `Level` updates the world and sprites.
+1. **Receive.** The browser or Pygame reads movement, mouse input and actions.
+2. **Update.** The active game advances its screen and updates its simulation.
 3. **Draw.** The camera renders the world; the UI draws status and effects.
 4. **Progress.** Finish the current level to move to the next one, or retry after defeat.
 
@@ -172,15 +180,16 @@ Actual 1280 × 720 frames captured from the current Pygame game using SDL's head
 
 ### Features
 
-| Feature                          | What The Player Gets                                                                                  |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| **Six Worlds**                   | Stranded Island, Overgrown Hamlet, Cursed Wasteland, Sunken Canals, Icy Vaults and Celestite Facility |
-| **Story Progression**            | Veyra's dialogue, level introductions and an ending scene                                             |
-| **Survival Gameplay**            | Waves of enemies, a score system and increasingly challenging maps                                    |
-| **Seven In-Game Weapon Choices** | Distinct fictional gameplay patterns selectable during a run                                          |
-| **Health And Shield**            | Health bars, shield recovery and visual feedback                                                      |
-| **Pixel-Art Presentation**       | Animated sprites, tile maps, layered camera, HUD, music and sound effects                             |
-| **Local Play**                   | Desktop gameplay without a service, account or API key                                                |
+| Feature                          | What The Player Gets                                                                                       |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **Six Worlds**                   | Stranded Island, Overgrown Hamlet, Cursed Wasteland, Sunken Canals, Icy Vaults and Celestite Facility      |
+| **Story Progression**            | Veyra's dialogue, level introductions and an ending scene                                                  |
+| **Survival Gameplay**            | Waves of enemies, a score system and increasingly challenging maps                                         |
+| **Seven In-Game Weapon Choices** | Distinct fictional gameplay patterns selectable during a run                                               |
+| **Health And Shield**            | Health bars, shield recovery and visual feedback                                                           |
+| **Pixel-Art Presentation**       | Animated 3D characters, original tile maps, chase camera, HUD, music and sound effects; classic 2D sprites |
+| **Browser Settings**             | Camera sensitivity, independent music and effects volume, and reduced motion with local persistence        |
+| **Local Play**                   | Browser and classic desktop gameplay without an online service, account or API key                         |
 
 See [`docs/PRD.md`](docs/PRD.md) for the scope and known limitations.
 
@@ -190,7 +199,15 @@ See [`docs/PRD.md`](docs/PRD.md) for the scope and known limitations.
 
 ### Architecture
 
-**The game** owns the screen state, timing and level progression. **Each level** owns its map, world entities and gameplay state. The camera and UI render the result.
+**The game** owns the screen state, timing and level progression. **Each level** supplies map and encounter data; the simulation updates actors, movement and combat. The camera and UI render the result.
+
+| 3D edition                                                    | Responsibility                                                                     |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `tools/export_campaign.py`                                    | Exports map, spawn, collision, dialogue and encounter data from the original game. |
+| `web/src/simulation.ts`, `web/src/navigation.ts`              | Time-based combat and collision-safe movement.                                     |
+| `web/src/world.ts`, `web/src/meshes.ts`, `web/src/scenery.ts` | Three.js scene, actor animations and raised landmarks.                             |
+
+**Classic edition**
 
 | Item       | Value                                                                 |
 | ---------- | --------------------------------------------------------------------- |
@@ -211,7 +228,10 @@ Contracts: [`docs/TRD.md`](docs/TRD.md).
 
 ```text
 Survivor3D/
-├── app/                 desktop game
+├── web/                 3D browser edition
+│   └── src/                 simulation and Three.js rendering
+├── tools/               source-to-browser campaign exporter
+├── app/                 classic desktop game
 │   ├── main.py              entrypoint
 │   ├── game.py              screen state, lifecycle and loop
 │   ├── level.py             levels and map loading
@@ -225,7 +245,7 @@ Survivor3D/
 │   ├── config.py            gameplay configuration
 │   └── constant.py          paths, labels and story text
 ├── assets/              original audio, fonts, images and maps
-├── tests/               headless integration checks
+├── tests/               headless and browser checks
 ├── docs/                requirements, guides, decisions and images
 ├── .agents/skills/      shared repository-specific agent workflows
 ├── .github/             CI, issue and PR templates
@@ -244,17 +264,18 @@ Survivor3D/
 
 ### Tech Stack
 
-| Layer               | Technology                               |
-| ------------------- | ---------------------------------------- |
-| Language            | Python 3.12                              |
-| Game Runtime        | Pygame CE 2.5.3 and SDL                  |
-| Maps                | Tiled TMX/TSX, PyTMX 3.32                |
-| Pixel Operations    | NumPy 2.2.3                              |
-| Python Dependencies | uv, `pyproject.toml`, `uv.lock`          |
-| Workspace           | Bun and Prettier                         |
-| Tests               | Python `unittest`, dummy SDL video/audio |
-| Tooling             | Ruff, Git hooks, GitHub Actions          |
-| Agents              | `AGENTS.md`, portable repo-local skills  |
+| Layer               | Technology                                                |
+| ------------------- | --------------------------------------------------------- |
+| Languages           | TypeScript and Python 3.12                                |
+| Browser Runtime     | Three.js and Vite                                         |
+| Classic Runtime     | Pygame CE 2.5.3 and SDL                                   |
+| Maps                | Tiled TMX/TSX, PyTMX 3.32                                 |
+| Pixel Operations    | NumPy 2.2.3                                               |
+| Python Dependencies | uv, `pyproject.toml`, `uv.lock`                           |
+| Workspace           | Bun and Prettier                                          |
+| Tests               | Bun, Playwright, Python `unittest`, dummy SDL video/audio |
+| Tooling             | Ruff, Git hooks, GitHub Actions                           |
+| Agents              | `AGENTS.md`, portable repo-local skills                   |
 
 <p align="right"><a href="#readme-top">&uarr;</a></p>
 
@@ -264,15 +285,16 @@ Survivor3D/
 
 ## Getting Started
 
-The current source is installed through uv. [v1.0.0 — Pygame Edition](https://github.com/TolongLabs/Survivor3D/releases/tag/v1.0.0) remains available as the original published release.
+The current source uses uv and Bun. [v1.0.0 — Pygame Edition](https://github.com/TolongLabs/Survivor3D/releases/tag/v1.0.0) remains available as the original published release.
 
 <a id="prerequisites"></a>
 
 ### Prerequisites
 
 - Git and [uv](https://docs.astral.sh/uv/) (Python 3.12; uv can install it)
-- A desktop session with an SDL-compatible display and audio device for interactive play
-- [Bun](https://bun.sh/) 1.4.2 for development commands and checks
+- A modern desktop browser with WebGL support, mouse and keyboard for the 3D edition
+- A desktop session with an SDL-compatible display and audio device for the classic edition
+- [Bun](https://bun.sh/) 1.4.2 for browser development, launch and checks
 
 You do not need Node.js, a cloud account or API keys to play.
 
@@ -284,10 +306,11 @@ You do not need Node.js, a cloud account or API keys to play.
 git clone https://github.com/TolongLabs/Survivor3D.git
 cd Survivor3D
 uv sync --locked
-uv run --locked python app/main.py
+bun install --frozen-lockfile
+bun run dev
 ```
 
-Run from the repository root so the original asset paths resolve correctly. uv creates the local Python environment and installs locked dependencies.
+Open the local URL printed by Vite to play the 3D edition. To launch the classic desktop edition instead: `bun run classic`. Both commands run from the repository root. uv creates the local Python environment and installs locked dependencies.
 
 <a id="play-the-game"></a>
 
@@ -297,14 +320,15 @@ Run from the repository root so the original asset paths resolve correctly. uv c
 2. Press **Space** to advance the story dialogue.
 3. Survive each level as the game progresses through the campaign.
 
-| Action                   | Control                              |
-| ------------------------ | ------------------------------------ |
-| Move                     | WASD or arrow keys                   |
-| Aim                      | Mouse                                |
-| In-game action           | Left mouse button                    |
-| Switch in-game equipment | Number keys 1–7                      |
-| Pause                    | Pause button in the top-right corner |
-| Advance dialogue         | Space                                |
+| Action                   | Control                                         |
+| ------------------------ | ----------------------------------------------- |
+| Move                     | WASD or arrow keys                              |
+| Aim                      | Mouse                                           |
+| Fire                     | Left mouse button                               |
+| Switch in-game equipment | Number keys 1–7                                 |
+| Pause                    | HUD pause button; Escape also pauses in browser |
+| Advance dialogue         | Space                                           |
+| Orbit camera (browser)   | Right-drag or Q/E                               |
 
 <a id="work-on-the-game"></a>
 
@@ -316,7 +340,7 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-Bun runs the workspace scripts; Python and Pygame run the game. The pre-commit gate is optional locally: `git config core.hooksPath .githooks`.
+Bun runs the workspace scripts, Vite serves the TypeScript browser game, and the Python exporter prepares its campaign assets. Use `bun run build` to produce the static browser build in `web/dist/`. The pre-commit gate is optional locally: `git config core.hooksPath .githooks`.
 
 See [`docs/INSTALL.md`](docs/INSTALL.md) for the pip-compatible fallback and troubleshooting.
 
@@ -330,9 +354,7 @@ bun install --frozen-lockfile
 bun run check
 ```
 
-The check runs lockfile validation, Ruff, offline integration tests and documentation formatting. It initializes the real game, renders the title and first level, and loads all six campaign maps without opening a window.
-
-Full campaign playthroughs and physical display/audio checks remain manual.
+The check runs lockfile validation, Ruff, classic headless tests, the browser build and simulation tests, and documentation formatting. Run the browser campaign test separately: start `bun run dev:e2e` in one terminal, then run `bun run test:e2e` in a second terminal. Physical display and audio checks remain manual.
 
 <p align="right"><a href="#readme-top">&uarr;</a></p>
 
@@ -340,7 +362,7 @@ Full campaign playthroughs and physical display/audio checks remain manual.
 
 ## Operations
 
-Survivor is a local desktop application. Run from the repository root; keep the checked-in asset layout and exact path case. The [installation guide](docs/INSTALL.md) covers dependency setup, launch failures and headless verification.
+Survivor is a local browser and desktop game. Run from the repository root; keep the checked-in asset layout and exact path case. The browser edition generates map data and local media at launch or build time. The [installation guide](docs/INSTALL.md) covers dependency setup, launch failures and headless verification.
 
 <p align="right"><a href="#readme-top">&uarr;</a></p>
 
@@ -350,14 +372,14 @@ Survivor is a local desktop application. Run from the repository root; keep the 
 
 Every change follows [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) and [`AGENTS.md`](AGENTS.md).
 
-| Rule                                | What It Means                                                                     |
-| ----------------------------------- | --------------------------------------------------------------------------------- |
-| **Game Owns Lifecycle**             | Keep screen changes and level progression in the game coordinator                 |
-| **Level Owns World State**          | Keep map setup, sprite groups and level completion in the level layer             |
-| **Assets Use Exact Paths**          | Resolve bundled files from the root, with case-sensitive paths                    |
-| **One Python Dependency Authority** | Change `pyproject.toml` through uv and commit `uv.lock`; keep legacy pins in sync |
-| **Offline Checks First**            | Run the bounded smoke suite before reporting a change complete                    |
-| **Small, Reviewable Changes**       | Preserve existing gameplay and update the relevant docs when behaviour changes    |
+| Rule                                | What It Means                                                                                          |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| **Game Owns Lifecycle**             | Keep screen changes and level progression in the game coordinator                                      |
+| **Level Owns World State**          | Keep map setup and encounter data in the level layer; keep browser simulation independent of rendering |
+| **Assets Use Exact Paths**          | Resolve bundled files from the root, with case-sensitive paths                                         |
+| **One Python Dependency Authority** | Change `pyproject.toml` through uv and commit `uv.lock`; keep legacy pins in sync                      |
+| **Offline Checks First**            | Run the bounded smoke suite before reporting a change complete                                         |
+| **Small, Reviewable Changes**       | Preserve existing gameplay and update the relevant docs when behaviour changes                         |
 
 <p align="right"><a href="#readme-top">&uarr;</a></p>
 
@@ -366,8 +388,8 @@ Every change follows [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) and [`AGENTS.m
 ## Engineering Highlights
 
 - **Reproducible Setup.** Locked runtime dependencies, a pinned Python baseline and locked Bun tooling.
-- **Real Asset Verification.** PyTMX loads every shipped campaign map with its external tilesets and entity layers.
-- **Headless Render Check.** SDL dummy drivers initialize the actual title, level, dialogue and HUD.
+- **Real Asset Verification.** PyTMX loads every shipped campaign map; the browser exporter uses the original tilesets, collision geometry and encounter data.
+- **Runtime Checks.** SDL dummy drivers exercise the classic title and level; deterministic input tests exercise the browser simulation and an opt-in test drives the campaign in Chromium.
 - **Portable Agent Workflows.** One instruction root, shared skills and harness entrypoints.
 - **Reviewable Delivery.** GitHub Actions runs the same checks as local development; decisions are recorded in `docs/decisions/`.
 
@@ -412,8 +434,12 @@ Start with an issue, work on a branch, run `bun run check`, open a pull request 
       <a href="https://github.com/AlaskanTuna"><b>@AlaskanTuna</b></a>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/TolongLabs"><img src="https://github.com/TolongLabs.png?size=176" width="88" alt="TolongLabs" /></a><br />
-      <a href="https://github.com/TolongLabs"><b>TolongLabs</b></a>
+      <b>@limyk-0409</b><br />
+      <a href="https://github.com/TolongLabs/Survivor3D/blob/d8da03b03ebbcfb1281ab6d499f1b6987327c6a4/README.md#contributors">Historical contributor credit</a>
+    </td>
+    <td align="center" valign="top">
+      <a href="https://github.com/c3638"><img src="https://github.com/c3638.png?size=176" width="88" alt="c3638" /></a><br />
+      <a href="https://github.com/c3638"><b>@c3638</b></a>
     </td>
   </tr>
 </table>
@@ -425,7 +451,7 @@ Start with an issue, work on a branch, run `bun run check`, open a pull request 
 
 ## AI Disclosure
 
-The workspace modernization and README were developed with coding-agent assistance. Agents follow [`AGENTS.md`](AGENTS.md) and the same checks as other contributors. The GitHub banner is AI-generated promotional art; the screenshots are rendered by the game itself.
+The workspace modernization, browser port and README were developed with coding-agent assistance. Agents follow [`AGENTS.md`](AGENTS.md) and the same checks as other contributors. The GitHub banner is AI-generated promotional art; the screenshots are rendered by the game itself.
 
 <p align="right"><a href="#readme-top">&uarr;</a></p>
 
@@ -448,8 +474,8 @@ The original project's licence and attribution are retained. No additional right
 
 ## Acknowledgements
 
-- [limyk-0409](https://github.com/limyk-0409), for the level structure and enemy behaviour in the original group project.
-- [c3638](https://github.com/c3638), for special effects and audio integration in the original group project.
+- [limyk-0409](https://github.com/TolongLabs/Survivor3D/blob/d8da03b03ebbcfb1281ab6d499f1b6987327c6a4/README.md#contributors), for the level structure and enemy behaviour in the original game (historical credit; profile no longer resolves).
+- [c3638](https://github.com/c3638), for special effects and audio integration in the original game.
 - [Pygame Community Edition](https://pyga.me/), [Tiled](https://www.mapeditor.org/) and [PyTMX](https://github.com/bitcraft/pytmx), for the game and map tooling.
 - [Shields.io](https://shields.io), for the badges.
 
