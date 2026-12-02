@@ -1,4 +1,11 @@
 import * as T from "three";
+import {
+  Landscape,
+  horizon,
+  groundPigment,
+  surfaceTexture,
+  skyDome,
+} from "./landscape";
 import { PartBatches } from "./batches";
 import type { Level, Wall } from "./types";
 import type { Simulation, Effect } from "./simulation";
@@ -37,7 +44,8 @@ export class World {
   private scene = new T.Scene();
   private camera = new T.PerspectiveCamera(60, 1, 0.08, 95);
   private raycaster = new T.Raycaster();
-  private plane = new T.Plane(new T.Vector3(0, 1, 0), 0);
+  private landscape?: Landscape;
+  private groundMaterial?: T.MeshStandardMaterial;
   private aimPoint = new T.Vector3();
   private cameraReady = false;
   private cameraTarget = new T.Vector3();
@@ -50,7 +58,8 @@ export class World {
   private kit = new MeshKit();
   private batches = new PartBatches();
   private groundTexture?: T.Texture;
-  private ground?: T.Mesh<T.PlaneGeometry, T.MeshStandardMaterial>;
+  private ground?: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>;
+  private sky?: ReturnType<typeof skyDome>;
   private sun?: T.DirectionalLight;
   private fill?: T.PointLight;
   private terrainGeometries: T.BufferGeometry[] = [];
@@ -89,8 +98,11 @@ export class World {
     this.kit.dispose();
     this.kit = new MeshKit();
     this.ground?.geometry.dispose();
+    this.ground?.material.map?.dispose();
     this.ground?.material.dispose();
     this.groundTexture?.dispose();
+    this.groundMaterial?.dispose();
+    this.landscape = undefined;
     this.sun?.shadow.dispose();
     this.terrainGeometries.forEach((g) => g.dispose());
     this.terrainGeometries = [];
@@ -98,6 +110,7 @@ export class World {
     this.terrainMaterials = [];
     this.ground = undefined;
     this.groundTexture = undefined;
+    this.sky = undefined;
     this.sun = undefined;
     this.fill = undefined;
     this.player = undefined;
@@ -130,7 +143,11 @@ export class World {
     const [sky, light, wall, cap] =
       palette[level.slug] ?? palette.stranded_island!;
     this.scene.background = new T.Color(sky);
-    this.scene.fog = new T.Fog(sky, 21, 48);
+    this.sky = skyDome(sky, light);
+    this.terrainMaterials.push(this.sky.material);
+    this.terrainGeometries.push(this.sky.geometry);
+    this.scene.add(this.sky);
+    this.scene.fog = new T.Fog(sky, 21, 69);
     this.scene.add(new T.HemisphereLight(light, "#62566a", 2.0));
     const sun = (this.sun = new T.DirectionalLight(light, 1.65));
     sun.castShadow = true;
@@ -147,30 +164,46 @@ export class World {
       this.fill = new T.PointLight("#dfdeec", 6, 5, 1.3);
       this.scene.add(this.fill);
     }
-    const ambientGround = new T.Mesh(
-      new T.PlaneGeometry(180, 180),
-      new T.MeshStandardMaterial({ color: sky, roughness: 1 }),
-    );
-    ambientGround.rotation.x = -Math.PI / 2;
-    ambientGround.position.set(level.width / 2, -0.09, level.depth / 2);
-    this.scene.add(ambientGround);
-    this.terrainGeometries.push(ambientGround.geometry);
-    this.terrainMaterials.push(ambientGround.material);
-    const ground = (this.ground = new T.Mesh(
-      new T.PlaneGeometry(level.width, level.depth),
-      new T.MeshStandardMaterial({ map: texture, roughness: 1 }),
+    const land = (this.landscape = new Landscape(
+      level,
+      groundPigment(texture.image, level),
     ));
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.set(level.width / 2, -0.035, level.depth / 2);
+    this.groundMaterial = new T.MeshStandardMaterial({
+      map: texture,
+      roughness: 1,
+    });
+    const ground = (this.ground = new T.Mesh(
+      land.geometry,
+      new T.MeshStandardMaterial({
+        vertexColors: true,
+        map: surfaceTexture(level.slug),
+        flatShading: true,
+        roughness: 1,
+      }),
+    ));
     ground.receiveShadow = true;
     this.scene.add(ground);
+    const skyline = horizon(land);
+    const skylineMaterial = new T.MeshStandardMaterial({
+      vertexColors: true,
+      flatShading: true,
+      roughness: 1,
+    });
+    this.terrainMaterials.push(skylineMaterial);
+    this.scene.add(new T.Mesh(skyline, skylineMaterial));
+    this.terrainGeometries.push(skyline);
     const terrainSide = new T.MeshStandardMaterial({
       color: wall,
       vertexColors: true,
       flatShading: true,
       roughness: 1,
     });
-    this.terrainMaterials.push(terrainSide);
+    const naturalCap = new T.MeshStandardMaterial({
+      color: level.slug === "icy_vaults" ? "#c2dae4" : "#b87959",
+      roughness: 1,
+      flatShading: true,
+    });
+    this.terrainMaterials.push(terrainSide, naturalCap);
     // Sample the actual painted mask rather than treating dark-blue ravine collision
     // rectangles like raised red cliff faces. This only affects visual geometry.
     const ravine =
@@ -244,12 +277,12 @@ export class World {
           w,
           vaultFacade ? 0.95 : h,
           level,
-          ground.material,
+          this.groundMaterial,
           wall,
           cap,
         );
-      } else if (terrain && min > 0.65) {
-        this.terrainBlock(group, w, h, level, ground.material, terrainSide);
+      } else if (terrain) {
+        this.terrainBlock(group, w, h, naturalCap, terrainSide);
       } else {
         this.kit.piece(group, wall, 0, h / 2, 0, w.w * 0.96, h, w.d * 0.96);
         this.kit.piece(
@@ -280,6 +313,26 @@ export class World {
           );
         }
       }
+      // Extend foundations to the lowest corner so long walls meet sloping terrain.
+      const center = land.height(group.position.x, group.position.z);
+      const footing =
+        center -
+        Math.min(
+          ...[w.x, w.x + w.w].flatMap((x) =>
+            [w.z, w.z + w.d].map((z) => land.height(x, z)),
+          ),
+        );
+      if (footing > 0.08)
+        this.kit.piece(
+          group,
+          wall,
+          0,
+          -footing / 2,
+          0,
+          w.w * 0.93,
+          footing + 0.06,
+          w.d * 0.93,
+        );
       this.addOccluder(group);
     }
     for (const prop of scenery[level.slug] ?? []) {
@@ -449,12 +502,11 @@ export class World {
     }
   }
 
-  /** Chamfered and stratified cliff geometry with the original painted top at its matching UVs. */
+  /** Chamfered stone shelves and glacier ledges with a faceted crown. */
   private terrainBlock(
     group: T.Group,
     w: Wall,
     h: number,
-    level: Level,
     topMaterial: T.Material,
     sideMaterial: T.Material,
   ) {
@@ -473,8 +525,7 @@ export class World {
     ];
     const coords: number[] = [],
       colors: number[] = [],
-      top: number[] = [],
-      uv: number[] = [];
+      top: number[] = [];
     const shade = (i: number, j: number) =>
       0.76 + ((i * 7 + j * 17) % 11) * 0.033;
     for (let i = 0; i < ring.length; i++) {
@@ -497,11 +548,8 @@ export class World {
         ring[j]!.map((n) => n * 0.82),
         ring[i]!.map((n) => n * 0.82),
       ]) {
-        top.push(p[0]!, h, p[1]!);
-        uv.push(
-          (group.position.x + p[0]!) / level.width,
-          1 - (group.position.z + p[1]!) / level.depth,
-        );
+        const crown = p[0] === 0 && p[1] === 0 ? Math.min(0.38, h * 0.34) : 0;
+        top.push(p[0]!, h + crown, p[1]!);
       }
     }
     const geometry = new T.BufferGeometry();
@@ -510,7 +558,6 @@ export class World {
     geometry.computeVertexNormals();
     const cap = new T.BufferGeometry();
     cap.setAttribute("position", new T.Float32BufferAttribute(top, 3));
-    cap.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
     cap.computeVertexNormals();
     for (const [geo, mat] of [
       [geometry, sideMaterial],
@@ -525,6 +572,10 @@ export class World {
   }
 
   private addOccluder(group: T.Object3D) {
+    group.position.y += this.landscape!.height(
+      group.position.x,
+      group.position.z,
+    );
     this.scene.add(group);
     this.occluders.push({ group, bounds: new T.Box3().setFromObject(group) });
   }
@@ -548,7 +599,11 @@ export class World {
 
   private makeEffect(effect: Effect): EffectMesh {
     const group = new T.Group();
-    group.position.set(effect.x, 0, effect.z);
+    group.position.set(
+      effect.x,
+      this.landscape!.height(effect.x, effect.z),
+      effect.z,
+    );
     let corpse: ActorRig | undefined;
     if (effect.kind === "death") {
       corpse = makeActor(this.kit, effect.enemyKind ?? "BlueOrc", 0, 0);
@@ -665,6 +720,9 @@ export class World {
       dt,
       reducedMotion,
     );
+    const land = this.landscape!;
+    const playerY = land.height(player.x, player.z);
+    this.player.root.position.y = playerY;
     if (player.hp <= 0) {
       this.death = Math.min(1, this.death + dt * 3);
       this.player.body.rotation.x = (-this.death * Math.PI) / 2;
@@ -689,6 +747,7 @@ export class World {
         reducedMotion,
         enemy.attack > 0,
       );
+      rig.root.position.y = land.height(enemy.x, enemy.z);
     }
     for (const [id, rig] of this.enemies)
       if (!ids.has(id)) {
@@ -715,7 +774,7 @@ export class World {
         mesh.castShadow = false;
         this.shots.set(shot.id, mesh);
       }
-      mesh.position.set(shot.x, 0.68, shot.z);
+      mesh.position.set(shot.x, land.height(shot.x, shot.z) + 0.68, shot.z);
       mesh.rotation.y = -shot.yaw;
     }
     for (const [id, mesh] of this.shots)
@@ -727,8 +786,35 @@ export class World {
     // aiming, which preserves the movement/aim axes across camera rotations.
     const fx = Math.sin(yaw),
       fz = -Math.cos(yaw);
-    this.desiredCamera.set(player.x - fx * 5.3, 6.2, player.z - fz * 5.3);
-    this.desiredTarget.set(player.x + fx * 1.7, 0.4, player.z + fz * 1.7);
+    this.desiredCamera.set(
+      player.x - fx * 6.0,
+      playerY + 4.9,
+      player.z - fz * 6.0,
+    );
+    this.desiredCamera.y = Math.max(
+      this.desiredCamera.y,
+      land.height(this.desiredCamera.x, this.desiredCamera.z) + 1.4,
+    );
+    this.desiredTarget.set(
+      player.x + fx * 1.7,
+      playerY + 0.7,
+      player.z + fz * 1.7,
+    );
+    // A crest between the chase camera and a nearby target can reverse mouse
+    // aim. Lift the eye enough to see the ground immediately around the actor.
+    for (const lead of [0, 1.8]) {
+      const x = player.x + fx * lead,
+        z = player.z + fz * lead,
+        y = land.height(x, z);
+      for (let t = 0.12; t < 1; t += 0.08) {
+        const sx = x + (this.desiredCamera.x - x) * t,
+          sz = z + (this.desiredCamera.z - z) * t;
+        this.desiredCamera.y = Math.max(
+          this.desiredCamera.y,
+          y + (land.height(sx, sz) - y) / t + 0.5,
+        );
+      }
+    }
     if (!this.cameraReady) {
       this.camera.position.copy(this.desiredCamera);
       this.cameraTarget.copy(this.desiredTarget);
@@ -745,17 +831,19 @@ export class World {
       this.lookAt.x += Math.sin(this.time * 72) * this.shake;
       this.lookAt.y += Math.cos(this.time * 58) * this.shake;
     }
+    this.sky?.position.copy(this.camera.position);
     this.camera.lookAt(this.lookAt);
     this.camera.updateMatrixWorld();
-    if (this.fill) this.fill.position.set(player.x, 2.2, player.z + 0.6);
+    if (this.fill)
+      this.fill.position.set(player.x, playerY + 2.2, player.z + 0.6);
     if (this.sun) {
-      this.sun.position.set(player.x - 5, 13, player.z - 6);
-      this.sun.target.position.set(player.x, 0, player.z);
+      this.sun.position.set(player.x - 5, playerY + 13, player.z - 6);
+      this.sun.target.position.set(player.x, playerY, player.z);
       this.sun.target.updateMatrixWorld();
     }
     // Any architecture between the camera and the player is cut away rather
     // than hiding the player. Physics remains independent of this visual cut.
-    this.aimPoint.set(player.x, 0.7, player.z);
+    this.aimPoint.set(player.x, playerY + 0.7, player.z);
     this.viewRay.origin.copy(this.camera.position);
     this.viewRay.direction
       .copy(this.aimPoint)
@@ -775,12 +863,27 @@ export class World {
     if (!this.cameraReady)
       return { x: Math.sin(sim.player.yaw), z: -Math.cos(sim.player.yaw) };
     this.raycaster.setFromCamera(new T.Vector2(ndcX, ndcY), this.camera);
-    const intersection = this.raycaster.ray.intersectPlane(
-      this.plane,
-      this.aimPoint,
-    );
-    if (!intersection)
-      return { x: Math.sin(sim.player.yaw), z: -Math.cos(sim.player.yaw) };
+    // Intersect the same triangles the player sees. Limit work to the near
+    // heightfield along the ray; refine its first crossing on the surface.
+    const ray = this.raycaster.ray,
+      land = this.landscape!;
+    let near = 0,
+      far = 0;
+    for (far = 0.25; far <= 95; far += 0.25) {
+      ray.at(far, this.aimPoint);
+      if (this.aimPoint.y <= land.height(this.aimPoint.x, this.aimPoint.z))
+        break;
+      near = far;
+    }
+    if (far <= 95)
+      for (let i = 0; i < 10; i++) {
+        const mid = (near + far) / 2;
+        ray.at(mid, this.aimPoint);
+        if (this.aimPoint.y > land.height(this.aimPoint.x, this.aimPoint.z))
+          near = mid;
+        else far = mid;
+      }
+    const intersection = ray.at(far, this.aimPoint);
     const x = intersection.x - sim.player.x,
       z = intersection.z - sim.player.z,
       length = Math.hypot(x, z);
@@ -791,7 +894,11 @@ export class World {
 
   /** Read-only projection in viewport client coordinates; ground-plane inverse of aim(). */
   project(x: number, z: number): { x: number; y: number } {
-    const point = new T.Vector3(x, 0, z).project(this.camera);
+    const point = new T.Vector3(
+      x,
+      this.landscape?.height(x, z) ?? 0,
+      z,
+    ).project(this.camera);
     const bounds = this.canvas.getBoundingClientRect();
     return {
       x: bounds.left + (point.x + 1) * bounds.width * 0.5,

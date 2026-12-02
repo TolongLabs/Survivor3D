@@ -83,29 +83,94 @@ export interface ActorRig {
   flash: T.Mesh;
 }
 
-const guns: [string, number, number][] = [
-  ["#535a63", 0.46, 0.12],
-  ["#333c43", 0.43, 0.12],
-  ["#ada16e", 0.82, 0.16],
-  ["#80533e", 0.86, 0.14],
-  ["#8d6042", 0.95, 0.13],
-  ["#52644c", 1.03, 0.25],
-  ["#3c4554", 0.77, 0.23],
-];
-
+/** Exaggerate the silhouettes and color breaks for the pixel-scale chase view. */
 export function equip(kit: MeshKit, rig: ActorRig, weapon: number) {
   if (rig.weapon === weapon) return;
   rig.weapon = weapon;
   rig.gun.clear();
-  const [color, length, width] = guns[weapon - 1] ?? guns[0];
   const p = kit.piece.bind(kit, rig.gun);
-  p(color, 0, 0, -length / 2 + 0.1, width, 0.17, length);
-  p("#25272e", 0, 0.03, -length + 0.02, width * 0.65, 0.11, 0.26);
-  p("#373338", 0, -0.12, -0.04, 0.11, 0.21, 0.15);
-  if (weapon >= 3) p("#25272e", 0, -0.13, -0.35, 0.11, 0.25, 0.18);
-  if (weapon === 7) {
-    const drum = p("#303842", 0, -0.05, -0.44, 0.35, 0.32, 0.35, "cylinder");
-    drum.rotation.x = Math.PI / 2;
+  const iron = "#424655",
+    silver = "#a5b2bd",
+    wood = "#a36645",
+    brass = "#e0ac64";
+  const tube = (
+    color: string,
+    z: number,
+    length: number,
+    radius: number,
+    x = 0,
+    y = 0.05,
+  ) => {
+    const mesh = p(color, x, y, z, radius, length, radius, "cylinder");
+    mesh.rotation.x = Math.PI / 2;
+  };
+  const block = (
+    color: string,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+  ) => p(color, 0, y, z, w, h, d);
+  block(wood, -0.12, 0, 0.15, 0.3, 0.21).rotation.x = -0.22;
+  switch (weapon) {
+    case 1:
+      tube(silver, -0.39, 0.45, 0.15);
+      tube(brass, -0.16, 0.24, 0.3);
+      block(iron, 0.17, -0.17, 0.14, 0.07, 0.34);
+      break;
+    case 2:
+      block(iron, 0, -0.24, 0.21, 0.15, 0.64);
+      block(silver, 0.1, -0.25, 0.19, 0.13, 0.68);
+      block("#655065", -0.06, -0.17, 0.16, 0.11, 0.27);
+      break;
+    case 3:
+      block("#bd9b58", 0.04, -0.3, 0.25, 0.24, 0.78);
+      block("#806b4d", 0.02, 0.2, 0.2, 0.19, 0.39);
+      tube(iron, -0.9, 0.51, 0.12);
+      block(iron, -0.18, -0.32, 0.14, 0.28, 0.19);
+      block(iron, 0.22, -0.29, 0.15, 0.12, 0.18);
+      break;
+    case 4:
+      block(wood, 0, 0.2, 0.19, 0.24, 0.48).rotation.x = 0.14;
+      block(iron, 0.07, -0.29, 0.2, 0.2, 0.7);
+      block(wood, 0.05, -0.67, 0.23, 0.2, 0.34);
+      tube(iron, -0.96, 0.48, 0.12);
+      block(iron, -0.17, -0.31, 0.14, 0.3, 0.22).rotation.x = -0.36;
+      block(iron, -0.32, -0.4, 0.14, 0.14, 0.21).rotation.x = -0.65;
+      break;
+    case 5:
+      block(wood, -0.01, 0.22, 0.22, 0.22, 0.52).rotation.x = 0.16;
+      block(silver, 0.04, -0.18, 0.23, 0.22, 0.42);
+      tube(iron, -0.78, 0.95, 0.16);
+      tube("#786f65", -0.71, 0.72, 0.13, 0, -0.08);
+      block(wood, -0.07, -0.62, 0.23, 0.16, 0.3);
+      break;
+    case 6:
+      tube("#56684f", -0.38, 1.15, 0.31);
+      tube(brass, 0.2, 0.12, 0.39);
+      tube("#978054", -0.59, 0.36, 0.36);
+      p("#afbc73", 0, 0.05, -1.04, 0.37, 0.53, 0.37, "cone").rotation.x =
+        -Math.PI / 2;
+      block(iron, 0.25, -0.32, 0.1, 0.15, 0.15);
+      break;
+    default:
+      block(iron, 0, 0.22, 0.22, 0.23, 0.4);
+      tube("#627582", -0.36, 0.45, 0.52);
+      tube(silver, -0.62, 0.09, 0.48);
+      tube(iron, -0.83, 0.41, 0.24);
+      for (let i = 0; i < 6; i++) {
+        const angle = (i * Math.PI) / 3;
+        tube(
+          "#b28a5d",
+          -0.38,
+          0.43,
+          0.1,
+          0.24 * Math.cos(angle),
+          0.05 + 0.24 * Math.sin(angle),
+        );
+      }
+      break;
   }
 }
 

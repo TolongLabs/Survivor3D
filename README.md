@@ -28,13 +28,10 @@
     <br />
   </p>
 
-[![Release][release-badge]][release-url]
 [![CI][ci-badge]][ci-url]
 [![Licence][licence-badge]][licence-url]
 [![Python][python-badge]][python-url]
-[![Pygame CE][pygame-badge]][pygame-url]
-[![PyTMX][pytmx-badge]][pytmx-url]
-[![NumPy][numpy-badge]][numpy-url]
+[![Three.js](https://img.shields.io/badge/Three.js-WebGL-282b45?style=for-the-badge)](https://threejs.org/)
 [![uv][uv-badge]][uv-url]
 [![Bun][bun-badge]][bun-url]
 [![Ruff][ruff-badge]][ruff-url]
@@ -89,11 +86,9 @@
 
 ## About The Project
 
-Survivor3D is the home of **Survivor**, a single-player survival game with a Three.js browser edition and its original 2D top-down Python/Pygame CE edition.
+Survivor3D is a third-person fork of Survivor. Follow Veyra through six worlds shaped by NexPrime. Orbit the elevated chase camera to aim across causeways, climb the island terraces and fight your way to the heart of Celestite Facility.
 
-The world has fallen to ruin. With Veyra as your guide, travel from Stranded Island to Celestite Facility through **six distinct levels**, each with its own terrain, story beats and enemies.
-
-Play the 3D edition through a local web server, or launch the original desktop game. Both editions use bundled assets and need no online service, account or API key to play.
+The campaign runs in a desktop browser. All game assets load from the local server.
 
 <a id="links"></a>
 
@@ -114,60 +109,35 @@ Play the 3D edition through a local web server, or launch the original desktop g
 
 ### A Journey With Veyra
 
-Veyra awakens the survivor and reveals what happened to the world. Dialogue introduces each new environment before the player takes control. The frame below is from the classic edition.
-
-<p align="center">
-  <img src="docs/images/dialogue.webp" alt="Veyra's opening dialogue: Awaken, survivor. The world has fallen to ruin." width="100%" />
-</p>
-
-<p align="right"><a href="#readme-top">&uarr;</a></p>
+Veyra awakens the survivor and reveals what happened to the world. Dialogue introduces each new environment before the player takes control.
 
 <a id="screenshots"></a>
 
 ### Screenshots
 
-**3D browser edition**
+Select a gameplay frame to open it at full size. The six frames follow the campaign in play order.
 
-<p align="center">
-  <img src="docs/images/campaign-3d.webp" alt="Survivor3D chase-camera gameplay showing the survivor in the 3D world" width="100%" />
-</p>
+| Stranded Island                                                                                                              | Overgrown Hamlet                                                                                                                |
+| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| [![Survivor on the wooded island terrace](docs/images/campaign-3d.webp)](docs/images/campaign-3d.webp)                       | [![Survivor on the raised temple grounds](docs/images/overgrown-hamlet.webp)](docs/images/overgrown-hamlet.webp)                |
+| **Cursed Wasteland**                                                                                                         | **Sunken Canals**                                                                                                               |
+| [![Ochre ridges and rock formations of the wasteland](docs/images/cursed-wasteland.webp)](docs/images/cursed-wasteland.webp) | [![The survivor above the sunken channels](docs/images/sunken-canals.webp)](docs/images/sunken-canals.webp)                     |
+| **Icy Vaults**                                                                                                               | **Celestite Facility**                                                                                                          |
+| [![The glacier terraces of Icy Vaults](docs/images/icy-vaults.webp)](docs/images/icy-vaults.webp)                            | [![Elevated reactor decks inside Celestite Facility](docs/images/celestite-facility.webp)](docs/images/celestite-facility.webp) |
 
-**Classic Pygame edition**
+**Beyond the arena** · From the map boundary, the chase camera looks over offshore islets, hilltop houses, sandstone mesas, flooded aqueducts, glaciers and the facility skyline. The views below follow the same campaign order.
 
-Actual 1280 × 720 frames captured from the classic Pygame game using SDL's headless display driver. The banner above is original promotional artwork, not a game screenshot.
+[![Six views looking outward from the playable maps](docs/images/horizons.webp)](docs/images/horizons.webp)
 
-<p align="center">
-  <img src="docs/images/gameplay.webp" alt="Stranded Island showing the player, health and shield bars, score, enemy counter and on-screen control hints" width="100%" />
-</p>
+**Equipment** · The seven equipped models, rendered close up in slot order.
 
-[Gameplay](docs/images/gameplay.webp) · [Title Screen](docs/images/title.webp) · [Opening Dialogue](docs/images/dialogue.webp)
-
-<table>
-  <tr>
-    <td width="50%" valign="top" align="left">
-      <img src="docs/images/title.webp" alt="Survivor title screen with a ruined arch and menu" width="100%" />
-      <br />
-      <strong>Title Screen</strong> · Enter the world of Survivor.
-    </td>
-    <td width="50%" valign="top" align="left">
-      <img src="docs/images/dialogue.webp" alt="Opening Veyra dialogue with purple pixel-art portrait" width="100%" />
-      <br />
-      <strong>Story Dialogue</strong> · Discover what happened to the world.
-    </td>
-  </tr>
-</table>
-
-<p align="right"><a href="#readme-top">&uarr;</a></p>
+![Revolver, M1911, SCAR-L, AK-47, Remington M10, RPG and M32 grenade launcher](docs/images/equipment.webp)
 
 <a id="how-a-run-works"></a>
 
 ### How A Run Works
 
-<p align="center">
-  <img src="docs/images/game-loop.svg" alt="Game loop: input, update world state, draw sprites and HUD, present the frame, repeat" width="100%" />
-</p>
-
-1. **Receive.** The browser or Pygame reads movement, mouse input and actions.
+1. **Receive.** Read keyboard movement, mouse aim and actions.
 2. **Update.** The active game advances its screen and updates its simulation.
 3. **Draw.** The camera renders the world; the UI draws status and effects.
 4. **Progress.** Finish the current level to move to the next one, or retry after defeat.
@@ -180,16 +150,16 @@ Actual 1280 × 720 frames captured from the classic Pygame game using SDL's head
 
 ### Features
 
-| Feature                          | What The Player Gets                                                                                       |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| **Six Worlds**                   | Stranded Island, Overgrown Hamlet, Cursed Wasteland, Sunken Canals, Icy Vaults and Celestite Facility      |
-| **Story Progression**            | Veyra's dialogue, level introductions and an ending scene                                                  |
-| **Survival Gameplay**            | Waves of enemies, a score system and increasingly challenging maps                                         |
-| **Seven In-Game Weapon Choices** | Distinct fictional gameplay patterns selectable during a run                                               |
-| **Health And Shield**            | Health bars, shield recovery and visual feedback                                                           |
-| **Pixel-Art Presentation**       | Animated 3D characters, original tile maps, chase camera, HUD, music and sound effects; classic 2D sprites |
-| **Browser Settings**             | Camera sensitivity, independent music and effects volume, and reduced motion with local persistence        |
-| **Local Play**                   | Browser and classic desktop gameplay without an online service, account or API key                         |
+| Feature                          | What The Player Gets                                                                                  |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **Six Worlds**                   | Stranded Island, Overgrown Hamlet, Cursed Wasteland, Sunken Canals, Icy Vaults and Celestite Facility |
+| **Story Progression**            | Veyra's dialogue, level introductions and an ending scene                                             |
+| **Survival Gameplay**            | Waves of enemies, a score system and increasingly challenging maps                                    |
+| **Seven In-Game Weapon Choices** | Distinct fictional gameplay patterns selectable during a run                                          |
+| **Health And Shield**            | Health bars, shield recovery and visual feedback                                                      |
+| **Pixel-Art Presentation**       | Animated characters, sculpted landscapes, an elevated chase camera and a pixel-art HUD                |
+| **Browser Settings**             | Camera sensitivity, independent music and effects volume, and reduced motion with local persistence   |
+| **Local Play**                   | Play the complete campaign through a local server                                                     |
 
 See [`docs/PRD.md`](docs/PRD.md) for the scope and known limitations.
 
@@ -201,22 +171,12 @@ See [`docs/PRD.md`](docs/PRD.md) for the scope and known limitations.
 
 **The game** owns the screen state, timing and level progression. **Each level** supplies map and encounter data; the simulation updates actors, movement and combat. The camera and UI render the result.
 
-| 3D edition                                                    | Responsibility                                                                     |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `tools/export_campaign.py`                                    | Exports map, spawn, collision, dialogue and encounter data from the original game. |
-| `web/src/simulation.ts`, `web/src/navigation.ts`              | Time-based combat and collision-safe movement.                                     |
-| `web/src/world.ts`, `web/src/meshes.ts`, `web/src/scenery.ts` | Three.js scene, actor animations and raised landmarks.                             |
-
-**Classic edition**
-
-| Item       | Value                                                                 |
-| ---------- | --------------------------------------------------------------------- |
-| Entrypoint | `app/main.py` → `Game.run()`                                          |
-| Screens    | `app/game.py`, `app/ui.py`                                            |
-| World      | `app/level.py`, Tiled TMX/TSX maps and sprite groups                  |
-| Entities   | `app/player.py`, `app/enemy.py`, `app/weapon.py`, `app/obstacle.py`   |
-| Rendering  | `app/camera.py`, `app/shader.py`, Pygame surfaces                     |
-| Settings   | `app/config.py` (gameplay values), `app/constant.py` (paths and text) |
+| Module                                           | Responsibility                                                                     |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `tools/export_campaign.py`                       | Exports map, spawn, collision, dialogue and encounter data from the original game. |
+| `web/src/simulation.ts`, `web/src/navigation.ts` | Time-based combat and collision-safe movement.                                     |
+| `web/src/world.ts`, `web/src/landscape.ts`       | Chase camera, terrain elevation, surface picking and distant scenery.              |
+| `web/src/meshes.ts`, `web/src/scenery.ts`        | Animated characters, equipped models and landmarks.                                |
 
 Contracts: [`docs/TRD.md`](docs/TRD.md).
 
@@ -228,22 +188,10 @@ Contracts: [`docs/TRD.md`](docs/TRD.md).
 
 ```text
 Survivor3D/
-├── web/                 3D browser edition
+├── web/                 Three.js game
 │   └── src/                 simulation and Three.js rendering
 ├── tools/               source-to-browser campaign exporter
-├── app/                 classic desktop game
-│   ├── main.py              entrypoint
-│   ├── game.py              screen state, lifecycle and loop
-│   ├── level.py             levels and map loading
-│   ├── player.py            player state and movement
-│   ├── enemy.py             enemy sprites and behaviours
-│   ├── weapon.py            in-game equipment
-│   ├── camera.py            layered rendering
-│   ├── obstacle.py          tiles and collision sprites
-│   ├── shader.py            surface effects
-│   ├── ui.py                screens, HUD and dialogue
-│   ├── config.py            gameplay configuration
-│   └── constant.py          paths, labels and story text
+├── app/                 source campaign definitions used by the exporter
 ├── assets/              original audio, fonts, images and maps
 ├── tests/               headless and browser checks
 ├── docs/                requirements, guides, decisions and images
@@ -268,7 +216,6 @@ Survivor3D/
 | ------------------- | --------------------------------------------------------- |
 | Languages           | TypeScript and Python 3.12                                |
 | Browser Runtime     | Three.js and Vite                                         |
-| Classic Runtime     | Pygame CE 2.5.3 and SDL                                   |
 | Maps                | Tiled TMX/TSX, PyTMX 3.32                                 |
 | Pixel Operations    | NumPy 2.2.3                                               |
 | Python Dependencies | uv, `pyproject.toml`, `uv.lock`                           |
@@ -285,15 +232,12 @@ Survivor3D/
 
 ## Getting Started
 
-The current source uses uv and Bun. [v1.0.0 — Pygame Edition](https://github.com/TolongLabs/Survivor3D/releases/tag/v1.0.0) remains available as the original published release.
-
 <a id="prerequisites"></a>
 
 ### Prerequisites
 
 - Git and [uv](https://docs.astral.sh/uv/) (Python 3.12; uv can install it)
-- A modern desktop browser with WebGL support, mouse and keyboard for the 3D edition
-- A desktop session with an SDL-compatible display and audio device for the classic edition
+- A modern desktop browser with WebGL support, mouse and keyboard
 - [Bun](https://bun.sh/) 1.4.2 for browser development, launch and checks
 
 You do not need Node.js, a cloud account or API keys to play.
@@ -310,7 +254,7 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-Open the local URL printed by Vite to play the 3D edition. To launch the classic desktop edition instead: `bun run classic`. Both commands run from the repository root. uv creates the local Python environment and installs locked dependencies.
+Open the local URL printed by Vite.
 
 <a id="play-the-game"></a>
 
@@ -320,15 +264,15 @@ Open the local URL printed by Vite to play the 3D edition. To launch the classic
 2. Press **Space** to advance the story dialogue.
 3. Survive each level as the game progresses through the campaign.
 
-| Action                   | Control                                         |
-| ------------------------ | ----------------------------------------------- |
-| Move                     | WASD or arrow keys                              |
-| Aim                      | Mouse                                           |
-| Fire                     | Left mouse button                               |
-| Switch in-game equipment | Number keys 1–7                                 |
-| Pause                    | HUD pause button; Escape also pauses in browser |
-| Advance dialogue         | Space                                           |
-| Orbit camera (browser)   | Right-drag or Q/E                               |
+| Action                   | Control                        |
+| ------------------------ | ------------------------------ |
+| Move                     | WASD or arrow keys             |
+| Aim                      | Mouse                          |
+| Fire                     | Left mouse button              |
+| Switch in-game equipment | Number keys 1–7                |
+| Pause                    | Escape or the HUD pause button |
+| Advance dialogue         | Space                          |
+| Orbit camera             | Right-drag or Q/E              |
 
 <a id="work-on-the-game"></a>
 
@@ -342,7 +286,7 @@ bun run dev
 
 Bun runs the workspace scripts, Vite serves the TypeScript browser game, and the Python exporter prepares its campaign assets. Use `bun run build` to produce the static browser build in `web/dist/`. The pre-commit gate is optional locally: `git config core.hooksPath .githooks`.
 
-See [`docs/INSTALL.md`](docs/INSTALL.md) for the pip-compatible fallback and troubleshooting.
+See [`docs/INSTALL.md`](docs/INSTALL.md) for troubleshooting.
 
 <a id="run-tests"></a>
 
@@ -354,7 +298,7 @@ bun install --frozen-lockfile
 bun run check
 ```
 
-The check runs lockfile validation, Ruff, classic headless tests, the browser build and simulation tests, and documentation formatting. Run the browser campaign test separately: start `bun run dev:e2e` in one terminal, then run `bun run test:e2e` in a second terminal. Physical display and audio checks remain manual.
+The check runs lockfile validation, Ruff, campaign export and asset checks, the browser build and simulation tests, and documentation formatting. Run the browser campaign test separately: start `bun run dev:e2e` in one terminal, then run `bun run test:e2e` in a second terminal. Physical display and audio checks remain manual.
 
 <p align="right"><a href="#readme-top">&uarr;</a></p>
 
@@ -362,7 +306,7 @@ The check runs lockfile validation, Ruff, classic headless tests, the browser bu
 
 ## Operations
 
-Survivor is a local browser and desktop game. Run from the repository root; keep the checked-in asset layout and exact path case. The browser edition generates map data and local media at launch or build time. The [installation guide](docs/INSTALL.md) covers dependency setup, launch failures and headless verification.
+Survivor3D runs in a desktop browser. Run from the repository root; keep the checked-in asset layout and exact path case. The exporter generates map data and local media at launch or build time. The [installation guide](docs/INSTALL.md) covers dependency setup, launch failures and headless verification.
 
 <p align="right"><a href="#readme-top">&uarr;</a></p>
 
@@ -389,7 +333,7 @@ Every change follows [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) and [`AGENTS.m
 
 - **Reproducible Setup.** Locked runtime dependencies, a pinned Python baseline and locked Bun tooling.
 - **Real Asset Verification.** PyTMX loads every shipped campaign map; the browser exporter uses the original tilesets, collision geometry and encounter data.
-- **Runtime Checks.** SDL dummy drivers exercise the classic title and level; deterministic input tests exercise the browser simulation and an opt-in test drives the campaign in Chromium.
+- **Runtime Checks.** Deterministic input tests cover all six encounters. Chromium drives the campaign from the title screen to the ending.
 - **Portable Agent Workflows.** One instruction root, shared skills and harness entrypoints.
 - **Reviewable Delivery.** GitHub Actions runs the same checks as local development; decisions are recorded in `docs/decisions/`.
 
@@ -476,27 +420,19 @@ The original project's licence and attribution are retained. No additional right
 
 - [limyk-0409](https://github.com/TolongLabs/Survivor3D/blob/d8da03b03ebbcfb1281ab6d499f1b6987327c6a4/README.md#contributors), for the level structure and enemy behaviour in the original game (historical credit; profile no longer resolves).
 - [c3638](https://github.com/c3638), for special effects and audio integration in the original game.
-- [Pygame Community Edition](https://pyga.me/), [Tiled](https://www.mapeditor.org/) and [PyTMX](https://github.com/bitcraft/pytmx), for the game and map tooling.
+- [Three.js](https://threejs.org/), [Tiled](https://www.mapeditor.org/) and [PyTMX](https://github.com/bitcraft/pytmx), for rendering and map tooling.
 - [Shields.io](https://shields.io), for the badges.
 
 <p align="right"><a href="#readme-top">&uarr;</a></p>
 
 <!-- MARKDOWN LINKS & IMAGES -->
 
-[release-badge]: https://img.shields.io/github/v/release/TolongLabs/Survivor3D?style=for-the-badge
-[release-url]: https://github.com/TolongLabs/Survivor3D/releases
 [ci-badge]: https://img.shields.io/github/actions/workflow/status/TolongLabs/Survivor3D/ci.yml?branch=main&style=for-the-badge&label=CI
 [ci-url]: https://github.com/TolongLabs/Survivor3D/actions/workflows/ci.yml
 [licence-badge]: https://img.shields.io/badge/Licence-MIT-7C3AED?style=for-the-badge
 [licence-url]: LICENSE
 [python-badge]: https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white
 [python-url]: https://www.python.org/
-[pygame-badge]: https://img.shields.io/badge/Pygame_CE-2.5.3-2D9B65?style=for-the-badge
-[pygame-url]: https://pyga.me/
-[pytmx-badge]: https://img.shields.io/badge/PyTMX-3.32-489B51?style=for-the-badge
-[pytmx-url]: https://github.com/bitcraft/pytmx
-[numpy-badge]: https://img.shields.io/badge/NumPy-2.2.3-013243?style=for-the-badge&logo=numpy&logoColor=white
-[numpy-url]: https://numpy.org/
 [uv-badge]: https://img.shields.io/badge/uv-261230?style=for-the-badge&logo=uv&logoColor=white
 [uv-url]: https://docs.astral.sh/uv/
 [bun-badge]: https://img.shields.io/badge/Bun-1.4.2-F9F1E1?style=for-the-badge&logo=bun&logoColor=black

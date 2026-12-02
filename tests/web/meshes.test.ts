@@ -44,11 +44,22 @@ test("Run, strafe, recoil and hit poses update the rig; reduced motion drops bob
 test("All seven weapons have a non-empty 3D model", () => {
   const kit = new MeshKit(),
     rig = makeActor(kit, "player", 0, 0);
+  const profiles = new Set<string>();
   for (let i = 1; i <= 7; i++) {
     equip(kit, rig, i);
     expect(rig.weapon).toBe(i);
     expect(rig.gun.children.length).toBeGreaterThanOrEqual(3);
+    profiles.add(
+      JSON.stringify(
+        rig.gun.children.map((part) => [
+          part.position.toArray(),
+          part.scale.toArray(),
+          part.rotation.toArray(),
+        ]),
+      ),
+    );
   }
+  expect(profiles.size).toBe(7);
   kit.dispose();
 });
 
