@@ -12,3 +12,5 @@ The workspace organization draws inspiration from a modern hackathon-template pa
 Browser references: [Three.js](https://threejs.org/) and [Vite](https://vite.dev/).
 
 Classic runtime references: [Python manifest](../../pyproject.toml), [Pygame CE](https://pyga.me/), [PyTMX](https://github.com/bitcraft/pytmx), [NumPy](https://numpy.org/) and [Tiled map format](https://doc.mapeditor.org/en/stable/reference/tmx-map-format/).
+
+The [Survivor3D social banner](../../web/public/social/survivor3d-island.jpg) uses original AI-generated Stranded Island cover art and the game’s bundled ThaleahFat and Pixellari fonts.
