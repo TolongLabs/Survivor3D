@@ -159,3 +159,12 @@ test("a player walking into a living enemy stops and can retreat", () => {
   tick(sim, 0.1, { ...idle, moveX: -1 });
   expect(sim.player.x).toBeLessThan(contact);
 });
+
+test("short muzzle flashes still emit a firing cue on a slow frame", () => {
+  const sim = new Simulation(arena);
+  sim.step(0.1, { ...idle, fire: true });
+  expect(sim.effects.some((e) => e.kind === "muzzle")).toBe(false);
+  expect(sim.emitted).toEqual(["muzzle"]);
+  sim.step(0.1, idle);
+  expect(sim.emitted).toEqual([]);
+});

@@ -80,7 +80,6 @@ let unlock = 0,
   previous = 0,
   artIndex = -1,
   nextFrame = 0,
-  lastFx = 0,
   lastHit = 0;
 let firing = false,
   orbit = false,
@@ -265,7 +264,6 @@ async function loadStage(index: number, score: number) {
   slot = 1;
   yaw = 0;
   line = 0;
-  lastFx = 0;
   lastHit = 0;
   deadAt = 0;
   sound.stop();
@@ -591,14 +589,12 @@ function tick(now: number) {
         sim.outcome === "playing" &&
           Math.hypot(sim.player.x - oldX, sim.player.z - oldZ) > 0.001,
       );
-      for (const fx of sim.effects) {
-        if (fx.id <= lastFx) continue;
-        lastFx = fx.id;
-        if (fx.kind === "muzzle") {
+      for (const kind of sim.emitted) {
+        if (kind === "muzzle") {
           sound.effect("shoot.wav");
           if (!coachDone) coach(1);
-        } else if (fx.kind === "explosion") sound.effect("explosion.mp3");
-        else if (fx.kind === "impact") sound.effect("impact.ogg");
+        } else if (kind === "explosion") sound.effect("explosion.mp3");
+        else if (kind === "impact") sound.effect("impact.ogg");
       }
       if (sim.player.hit > lastHit) sound.effect("hit.mp3");
       lastHit = sim.player.hit;
